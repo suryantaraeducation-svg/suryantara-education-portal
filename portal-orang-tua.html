@@ -1588,6 +1588,11 @@ function showDetails(key){
                         ["program","subject","mataPelajaran","mata_pelajaran"],
                         ""
                     );
+                    const duration = firstValue(
+                        h,
+                        ["duration","durasi","durasiBelajar","durasi_belajar"],
+                        ""
+                    );
 
                     html += `
                         <div class="schedule-meta"
@@ -1600,6 +1605,11 @@ function showDetails(key){
 
                             ${subject
                                 ? `<b>Mata pelajaran:</b> ${escapeHTML(subject)}<br>`
+                                : ""
+                            }
+
+                            ${duration
+                                ? `<b>⏱ Durasi belajar:</b> ${escapeHTML(duration)}<br>`
                                 : ""
                             }
 
@@ -1623,10 +1633,10 @@ function showDetails(key){
                                 : ""
                             }
 
-                            ${!topic && !activity && !result && !note && !subject
-                                ? "Riwayat sesi tercatat, tetapi detailnya belum tersedia."
-                                : ""
-                            }
+                           ${!topic && !activity && !result && !note && !subject && !duration
+                                  ? "Riwayat sesi tercatat, tetapi detailnya belum tersedia."
+                                  : ""
+                              }
                         </div>
                     `;
                 });
