@@ -107,6 +107,20 @@
   <section class="panel history" id="historyCard"><div class="panel-head"><div><h2>Riwayat Pembelajaran</h2><p id="historySubtitle">Isi catatan setelah sesi selesai.</p></div></div>
     <div class="history-info"><div class="info-box"><span>Siswa</span><strong id="infoStudent">—</strong></div><div class="info-box"><span>Program</span><strong id="infoProgram">—</strong></div><div class="info-box"><span>Tanggal</span><strong id="infoDate">—</strong></div><div class="info-box"><span>Waktu</span><strong id="infoTime">—</strong></div><div class="info-box"><span>Durasi</span><strong id="infoDuration">—</strong></div></div>
     <form id="historyForm" class="form"><div class="field"><label for="topic">Topik pembelajaran</label><input id="topic" required placeholder="Contoh: Persamaan Linear"></div><div class="field"><label for="activities">Aktivitas pembelajaran</label><textarea id="activities" required placeholder="Tuliskan aktivitas selama pembelajaran..."></textarea></div><div class="field"><label for="result">Hasil pembelajaran</label><textarea id="result" required placeholder="Tuliskan hasil atau perkembangan belajar siswa..."></textarea></div><div class="field"><label for="tutorNote">Catatan Tentor</label><textarea id="tutorNote" placeholder="Catatan tambahan untuk tindak lanjut..."></textarea></div><div class="form-actions"><button type="button" class="btn btn-cancel" id="cancelHistory">Batal</button><button type="submit" class="btn btn-primary" id="saveHistoryButton">Simpan Riwayat</button></div></form>
+    <div class="field">
+  <label for="actualDuration">Durasi Belajar (menit)</label>
+  <input
+    id="actualDuration"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Contoh: 90"
+    required
+  >
+  <p class="form-hint">
+    Isi sesuai durasi pembelajaran yang benar-benar telah dilaksanakan.
+  </p>
+</div>
     <div class="message success" id="successMessage" role="status"></div><div class="message error" id="errorMessage" role="alert"></div>
   </section>
 </main>
@@ -720,7 +734,7 @@ function restoreDone() {
 
 function setIntervalMeet(){document.querySelectorAll(".schedule").forEach(item=>{const s=schedules.find(x=>String(field(x,["id","idJadwal","id_jadwal"],""))===item.dataset.id&&item.dataset.id);if(!s)return;const b=item.querySelector(".meet-open"),link=meetLink(s),ready=Boolean(link&&meetIsOpen(s));b.disabled=!ready;b.textContent=ready?"▶ Mulai Google Meet":link?"Meet belum dimulai":"Tautan Meet belum tersedia"})}
 async function sendHistory(data){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"addHistory",sessionToken:auth.sessionToken,data})});try{const d=await r.json();if(d&&d.success===false)throw new Error(d.message||"Riwayat gagal disimpan");return d}catch(e){if(e instanceof SyntaxError)return {success:true};throw e}}
-$("historyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentItem)return;hideMessages();const button=$("saveHistoryButton");button.disabled=true;button.textContent="Menyimpan...";const i=currentItem;const data={idSiswa:i.dataset.idSiswa,namaSiswa:i.dataset.student,tutor:i.dataset.tutor||tutorName(),tanggal:i.dataset.date,jam:i.dataset.time,durasi:durText(i.dataset.duration),topik:$("topic").value.trim(),aktivitas:$("activities").value.trim(),hasil:$("result").value.trim(),catatan:$("tutorNote").value.trim()};if(!data.idSiswa){showMessage("errorMessage","ID siswa tidak ditemukan pada jadwal. Riwayat belum dikirim.");button.disabled=false;button.textContent="Simpan Riwayat";return}try{const r=await sendHistory(data);if(r&&r.success===false)throw new Error(r.message||"Riwayat gagal disimpan");
+$("historyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentItem)return;hideMessages();const button=$("saveHistoryButton");button.disabled=true;button.textContent="Menyimpan...";const i=currentItem;const data={idSiswa:i.dataset.idSiswa,namaSiswa:i.dataset.student,tutor:i.dataset.tutor||tutorName(),tanggal:i.dataset.date,jam:i.dataset.time,durasi:$("actualDuration").value.trim()+" menit",topik:$("topic").value.trim(),aktivitas:$("activities").value.trim(),hasil:$("result").value.trim(),catatan:$("tutorNote").value.trim()};if(!data.idSiswa){showMessage("errorMessage","ID siswa tidak ditemukan pada jadwal. Riwayat belum dikirim.");button.disabled=false;button.textContent="Simpan Riwayat";return}try{const r=await sendHistory(data);if(r&&r.success===false)throw new Error(r.message||"Riwayat gagal disimpan");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           // Ambil ulang riwayat dari Google Sheets setelah berhasil menyimpan.
 await loadTutorHistories();
 
