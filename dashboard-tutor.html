@@ -100,6 +100,20 @@
   <form id="meetLinkForm" class="form">
     <div class="field"><label for="studentMeetLink">Link Google Meet</label><input id="studentMeetLink" type="url" inputmode="url" placeholder="https://meet.google.com/xxx-xxxx-xxx" required></div>
     <p class="form-hint">Buat rapat menggunakan akun Google milik tentor, lalu tempelkan link rapat di sini. Setelah disimpan, link ini akan digunakan di portal orang tua.</p>
+    <div class="field">
+  <label for="actualDuration">Durasi Belajar (menit)</label>
+  <input
+    id="actualDuration"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Contoh: 90"
+    required
+  >
+  <p class="form-hint">
+    Isi sesuai durasi pembelajaran yang benar-benar telah dilaksanakan.
+  </p>
+</div>
     <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveMeetLinkButton">Simpan Link Meet</button></div>
   </form>
   <div class="message success" id="meetSuccessMessage" role="status"></div><div class="message error" id="meetErrorMessage" role="alert"></div>
