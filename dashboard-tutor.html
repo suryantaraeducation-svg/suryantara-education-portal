@@ -100,7 +100,15 @@
   <form id="meetLinkForm" class="form">
     <div class="field"><label for="studentMeetLink">Link Google Meet</label><input id="studentMeetLink" type="url" inputmode="url" placeholder="https://meet.google.com/xxx-xxxx-xxx" required></div>
     <p class="form-hint">Buat rapat menggunakan akun Google milik tentor, lalu tempelkan link rapat di sini. Setelah disimpan, link ini akan digunakan di portal orang tua.</p>
-    <div class="field">
+    
+    <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveMeetLinkButton">Simpan Link Meet</button></div>
+  </form>
+  <div class="message success" id="meetSuccessMessage" role="status"></div><div class="message error" id="meetErrorMessage" role="alert"></div>
+</section>
+  <section class="panel history" id="historyCard"><div class="panel-head"><div><h2>Riwayat Pembelajaran</h2><p id="historySubtitle">Isi catatan setelah sesi selesai.</p></div></div>
+    <div class="history-info"><div class="info-box"><span>Siswa</span><strong id="infoStudent">—</strong></div><div class="info-box"><span>Program</span><strong id="infoProgram">—</strong></div><div class="info-box"><span>Tanggal</span><strong id="infoDate">—</strong></div><div class="info-box"><span>Waktu</span><strong id="infoTime">—</strong></div><div class="info-box"><span>Durasi</span><strong id="infoDuration">—</strong></div></div>
+    <form id="historyForm" class="form"><div class="field"><label for="topic">Topik pembelajaran</label><input id="topic" required placeholder="Contoh: Persamaan Linear"></div><div class="field"><label for="activities">Aktivitas pembelajaran</label><textarea id="activities" required placeholder="Tuliskan aktivitas selama pembelajaran..."></textarea></div><div class="field"><label for="result">Hasil pembelajaran</label><textarea id="result" required placeholder="Tuliskan hasil atau perkembangan belajar siswa..."></textarea></div><div class="field"><label for="tutorNote">Catatan Tentor</label><textarea id="tutorNote" placeholder="Catatan tambahan untuk tindak lanjut..."></textarea></div>
+      <div class="field">
   <label for="actualDuration">Durasi Belajar (menit)</label>
   <input
     id="actualDuration"
@@ -113,14 +121,7 @@
   <p class="form-hint">
     Isi sesuai durasi pembelajaran yang benar-benar telah dilaksanakan.
   </p>
-</div>
-    <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveMeetLinkButton">Simpan Link Meet</button></div>
-  </form>
-  <div class="message success" id="meetSuccessMessage" role="status"></div><div class="message error" id="meetErrorMessage" role="alert"></div>
-</section>
-  <section class="panel history" id="historyCard"><div class="panel-head"><div><h2>Riwayat Pembelajaran</h2><p id="historySubtitle">Isi catatan setelah sesi selesai.</p></div></div>
-    <div class="history-info"><div class="info-box"><span>Siswa</span><strong id="infoStudent">—</strong></div><div class="info-box"><span>Program</span><strong id="infoProgram">—</strong></div><div class="info-box"><span>Tanggal</span><strong id="infoDate">—</strong></div><div class="info-box"><span>Waktu</span><strong id="infoTime">—</strong></div><div class="info-box"><span>Durasi</span><strong id="infoDuration">—</strong></div></div>
-    <form id="historyForm" class="form"><div class="field"><label for="topic">Topik pembelajaran</label><input id="topic" required placeholder="Contoh: Persamaan Linear"></div><div class="field"><label for="activities">Aktivitas pembelajaran</label><textarea id="activities" required placeholder="Tuliskan aktivitas selama pembelajaran..."></textarea></div><div class="field"><label for="result">Hasil pembelajaran</label><textarea id="result" required placeholder="Tuliskan hasil atau perkembangan belajar siswa..."></textarea></div><div class="field"><label for="tutorNote">Catatan Tentor</label><textarea id="tutorNote" placeholder="Catatan tambahan untuk tindak lanjut..."></textarea></div><div class="form-actions"><button type="button" class="btn btn-cancel" id="cancelHistory">Batal</button><button type="submit" class="btn btn-primary" id="saveHistoryButton">Simpan Riwayat</button></div></form>
+</div><div class="form-actions"><button type="button" class="btn btn-cancel" id="cancelHistory">Batal</button><button type="submit" class="btn btn-primary" id="saveHistoryButton">Simpan Riwayat</button></div></form>
     <div class="field">
   <label for="actualDuration">Durasi Belajar (menit)</label>
   <input
