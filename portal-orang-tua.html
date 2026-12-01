@@ -1799,10 +1799,15 @@ function setMeetButton({
                 }
 
                 // Meet hanya dibuka setelah server berhasil mencatat.
-                meetWindow.opener = null;
-                meetWindow.location.href = meetUrl;
+                const validatedMeetUrl = String(result.meetLink || "").trim();
 
-            } catch (err) {
+                  if (!/^https:\/\/meet\.google\.com\//i.test(validatedMeetUrl)) {
+                      throw new Error("Link Google Meet dari server tidak valid.");
+                  }
+                  
+                  meetWindow.opener = null;
+                  meetWindow.location.href = validatedMeetUrl;
+                  } catch (err) {
                 meetWindow.close();
 
                 console.error("Pencatatan akses Meet:", err);
