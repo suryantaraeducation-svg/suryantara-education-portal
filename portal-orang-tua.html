@@ -1717,38 +1717,124 @@ function renderNextSession(){
     const todayIndex = now.getDay();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-    function setMeetButton({enabled=false, link="", label="Belum Dimulai"} = {}){
-        meetButton.innerHTML = `
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="6" width="13" height="12" rx="2"></rect>
-                <path d="M16 10l5-3v10l-5-3z"></path>
-            </svg>
-            <span>${escapeHTML(label)}</span>
-        `;
-        meetButton.removeAttribute("href");
-        meetButton.onclick = null;
-        meetButton.setAttribute("aria-disabled", enabled ? "false" : "true");
+    
+function setMeetButton({
+    enabled = false,
+    link = "",
+    label = "Belum Dimulai",
+    sessionData = null
+} = {}) {
+    meetButton.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+            <path d="M16 10l5-3v10l-5-3z"></path>
+        </svg>
+        <span>${escapeHTML(label)}</span>
+    `;
 
-        if(enabled && /^https:\/\/\S+/i.test(String(link || "").trim())){
-            meetButton.href = String(link).trim();
-            meetButton.target = "_blank";
-            meetButton.rel = "noopener noreferrer";
-            meetButton.style.setProperty("pointer-events", "auto", "important");
-            meetButton.style.setProperty("cursor", "pointer", "important");
-            meetButton.style.setProperty("opacity", "1", "important");
-            meetButton.classList.add("meet-button-ready");
-            meetButton.title = "Klik untuk masuk ke Google Meet";
-        }else{
-            meetButton.style.setProperty("pointer-events", "none", "important");
-            meetButton.style.setProperty("cursor", "not-allowed", "important");
-            meetButton.style.setProperty("opacity", "0.62", "important");
-            meetButton.classList.remove("meet-button-ready");
-            meetButton.title = enabled
-                ? "Link Google Meet belum tersedia"
-                : "Tombol aktif mulai 5 menit sebelum sesi hingga 2 menit setelah sesi berakhir";
-        }
-        meetButton.style.display = "inline-flex";
+    meetButton.removeAttribute("href");
+    meetButton.onclick = null;
+    meetButton.setAttribute("aria-disabled", enabled ? "false" : "true");
+
+    const meetUrl = String(link || "").trim();
+
+    let validMeetLink = false;
+
+    try {
+        const parsedUrl = new URL(meetUrl);
+        validMeetLink =
+            parsedUrl.protocol === "https:" &&
+            parsedUrl.hostname === "meet.google.com";
+    } catch (err) {
+        validMeetLink = false;
     }
+
+    if (enabled && validMeetLink && sessionData) {
+        meetButton.style.setProperty("pointer-events", "auto", "important");
+        meetButton.style.setProperty("cursor", "pointer", "important");
+        meetButton.style.setProperty("opacity", "1", "important");
+        meetButton.classList.add("meet-button-ready");
+        meetButton.title = "Klik untuk masuk ke Google Meet";
+
+        meetButton.onclick = async function(event) {
+            event.preventDefault();
+
+            if (meetButton.dataset.processing === "1") return;
+
+            // Siapkan tab kosong secara langsung saat klik.
+            const meetWindow = window.open("about:blank", "_blank");
+
+            if (!meetWindow) {
+                alert("Browser memblokir tab baru. Izinkan pop-up untuk portal ini, lalu coba kembali.");
+                return;
+            }
+
+            meetButton.dataset.processing = "1";
+            meetButton.style.opacity = "0.65";
+
+            const originalLabel = label;
+            meetButton.querySelector("span").textContent = "Mencatat akses...";
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify({
+                        action: "recordMeetAccess",
+                        sessionToken: auth.sessionToken,
+                        data: sessionData
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!result || !result.success) {
+                    throw new Error(
+                        result && result.message
+                            ? result.message
+                            : "Pencatatan akses Meet gagal."
+                    );
+                }
+
+                // Meet hanya dibuka setelah server berhasil mencatat.
+                meetWindow.opener = null;
+                meetWindow.location.href = meetUrl;
+
+            } catch (err) {
+                meetWindow.close();
+
+                console.error("Pencatatan akses Meet:", err);
+
+                alert(
+                    "Google Meet belum dibuka karena pencatatan akses gagal.\n\n" +
+                    (err.message || "Periksa koneksi internet dan coba kembali.")
+                );
+
+            } finally {
+                meetButton.dataset.processing = "0";
+                meetButton.style.opacity = "1";
+
+                const span = meetButton.querySelector("span");
+                if (span) span.textContent = originalLabel;
+            }
+        };
+
+    } else {
+        meetButton.style.setProperty("pointer-events", "none", "important");
+        meetButton.style.setProperty("cursor", "not-allowed", "important");
+        meetButton.style.setProperty("opacity", "0.62", "important");
+        meetButton.classList.remove("meet-button-ready");
+
+        meetButton.title = enabled
+            ? "Link Google Meet belum tersedia atau tidak valid"
+            : "Tombol aktif mulai 5 menit sebelum sesi hingga 2 menit setelah sesi berakhir";
+    }
+
+    meetButton.style.display = "inline-flex";
+}
+
 
     if(!schedules.length){
         nextEl.textContent = "Belum ada jadwal";
@@ -1762,9 +1848,52 @@ function renderNextSession(){
     const upcomingSessions = [];
 
     schedules.forEach(s => {
+        
         const day = String(s.day || s.hari || "").trim();
-        const idx = dayOrder.findIndex(d => d.toLowerCase() === day.toLowerCase());
-        if(idx < 0) return;
+        const dayIndex = dayOrder.findIndex(
+            d => d.toLowerCase() === day.toLowerCase()
+        );
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let sessionDate;
+        let diff;
+
+        // Sesi yang memiliki tanggal khusus:
+        // penggantian, tambahan, atau jadwal bertanggal.
+        if(s.date){
+            const dateParts = String(s.date).split("-");
+            if(dateParts.length !== 3) return;
+
+            sessionDate = new Date(
+                Number(dateParts[0]),
+                Number(dateParts[1]) - 1,
+                Number(dateParts[2])
+            );
+
+            if(isNaN(sessionDate.getTime())) return;
+
+            sessionDate.setHours(0, 0, 0, 0);
+
+            diff = Math.round(
+                (sessionDate.getTime() - today.getTime()) / 86400000
+            );
+
+            if(diff < 0) return;
+
+        } else {
+            // Jadwal reguler yang tanggalnya kosong.
+            if(dayIndex < 0) return;
+
+            diff = (dayIndex - today.getDay() + 7) % 7;
+
+            sessionDate = new Date(today);
+            sessionDate.setDate(today.getDate() + diff);
+        }
+
+        const idx = sessionDate.getDay();
+
 
         const startText = String(s.start || s.jamMulai || s.jam_mulai || "00:00").trim();
         const endText = String(s.end || s.jamSelesai || s.jam_selesai || "23:59").trim();
@@ -1782,7 +1911,7 @@ function renderNextSession(){
         const endMinutes = endHour * 60 + endMinute;
         const activeFrom = startMinutes - 5;
         const activeUntil = endMinutes + 2;
-        const diff = (idx - todayIndex + 7) % 7;
+        
 
         if(diff === 0){
             if(currentMinutes >= activeFrom && currentMinutes <= activeUntil){
@@ -1854,15 +1983,57 @@ function renderNextSession(){
         currentMinutes >= selectedSession.activeFrom &&
         currentMinutes <= selectedSession.activeUntil;
 
+
+    // Tentukan tanggal aktual sesi.
+    let tanggalSesi = "";
+
+    if (next.date) {
+        tanggalSesi = String(next.date).slice(0, 10);
+    } else {
+        const tanggal = new Date();
+        tanggal.setHours(0, 0, 0, 0);
+        tanggal.setDate(tanggal.getDate() + diff);
+
+        const tahun = tanggal.getFullYear();
+        const bulan = String(tanggal.getMonth() + 1).padStart(2, "0");
+        const hari = String(tanggal.getDate()).padStart(2, "0");
+
+        tanggalSesi = `${tahun}-${bulan}-${hari}`;
+    }
+
+    // Bedakan jadwal reguler dengan sesi permintaan.
+    const isRequestSession = Boolean(next.idPermintaan);
+
+    const sessionData = {
+        idSiswa: next.idSiswa || auth.idSiswa,
+        idJadwal: isRequestSession ? "" : next.id,
+        idPermintaan: next.idPermintaan || "",
+        tanggalSesi: tanggalSesi,
+        jamMulai: startText,
+        jamSelesai: endText
+    };
+
     if(withinAccessWindow){
         if(/^https:\/\/\S+/i.test(String(link || "").trim())){
-            setMeetButton({enabled:true, link, label:"Mulai Belajar"});
+            setMeetButton({
+                enabled: true,
+                link: link,
+                label: "Mulai Belajar",
+                sessionData: sessionData
+            });
         }else{
-            setMeetButton({enabled:false, label:"Link Meet Belum Tersedia"});
+            setMeetButton({
+                enabled: false,
+                label: "Link Meet Belum Tersedia"
+            });
         }
     }else{
-        setMeetButton({enabled:false, label:"Belum Dimulai"});
+        setMeetButton({
+            enabled: false,
+            label: "Belum Dimulai"
+        });
     }
+
 }
 
 setInterval(() => {
