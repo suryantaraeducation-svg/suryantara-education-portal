@@ -326,7 +326,17 @@ async function loadSchedules() {
   }
 }
 function render(items,dateKeyForItems=todayKey()){const list=$("scheduleList");list.innerHTML="";if(!items.length){list.innerHTML='<div class="empty"><strong>Belum ada jadwal pada tanggal ini</strong>Jadwal mengajar aktif akan muncul otomatis di sini.</div>';updatePending();return}
-items.forEach(s=>{const start=String(field(s,["start","jamMulai","jam_mulai"],"—")),end=String(field(s,["end","jamSelesai","jam_selesai"],"")),student=String(field(s,["student","namaSiswa","name"],"Siswa")),prog=program(s),time=end?`${start} – ${end}`:start,duration=durMins(start,end),id=String(field(s,["id","idJadwal","id_jadwal"],""));const item=document.createElement("article");item.className="schedule";Object.assign(item.dataset,{id,idSiswa:String(field(s,["idSiswa","studentId","id_siswa"],"")),student,program:prog,tutor:String(field(s,["tutor","namaTutor","teacher"],tutorName())),time,duration:String(duration),date:dateKeyForItems,start,end});const link=meetLink(s),ready=Boolean(link&&meetIsOpen(s));
+items.forEach(s=>{const start=String(field(s,["start","jamMulai","jam_mulai"],"—")),end=String(field(s,["end","jamSelesai","jam_selesai"],"")),student=String(field(s,["student","namaSiswa","name"],"Siswa")),prog=program(s),time=end?`${start} – ${end}`:start,duration=durMins(start,end),id=String(field(s,["id","idJadwal","id_jadwal"],""));const item=document.createElement("article");item.className="schedule";
+Object.assign(item.dataset,{id,idSiswa:String(field(s,["idSiswa","studentId","id_siswa"],"")),student,program:prog,tutor:String(field(s,["tutor","namaTutor","teacher"],tutorName())),time,duration:String(duration),date:dateKeyForItems,start,end});
+// Identitas asli sesi untuk proses konfirmasi dan riwayat.
+item.dataset.idJadwal = String(
+  field(s, ["idJadwal"], String(id).startsWith("REQ-") ? "" : id)
+);
+
+item.dataset.idPermintaan = String(
+  field(s, ["idPermintaan"], "")
+);
+const link=meetLink(s),ready=Boolean(link&&meetIsOpen(s));
                 
 // Tampilkan permintaan hanya pada tanggal sesi yang diajukan orang tua.
 // Riwayat dipakai agar beberapa permintaan pada ID jadwal rutin yang sama
@@ -447,8 +457,11 @@ if (ready) {
           sessionToken: auth.sessionToken,
           data: {
             idSiswa: item.dataset.idSiswa,
-            idJadwal: item.dataset.id,
-            tanggalSesi: item.dataset.date
+            idJadwal: item.dataset.idJadwal,
+            idPermintaan: item.dataset.idPermintaan,
+            tanggalSesi: item.dataset.date,
+            jamMulai: item.dataset.start,
+            jamSelesai: item.dataset.end
           }
         })
       });
@@ -798,7 +811,17 @@ function restoreDone() {
 
 function setIntervalMeet(){document.querySelectorAll(".schedule").forEach(item=>{const s=schedules.find(x=>String(field(x,["id","idJadwal","id_jadwal"],""))===item.dataset.id&&item.dataset.id);if(!s)return;const b=item.querySelector(".meet-open"),link=meetLink(s),ready=Boolean(link&&meetIsOpen(s));b.disabled=!ready;b.textContent=ready?"▶ Mulai Google Meet":link?"Meet belum dimulai":"Tautan Meet belum tersedia"})}
 async function sendHistory(data){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"addHistory",sessionToken:auth.sessionToken,data})});try{const d=await r.json();if(d&&d.success===false)throw new Error(d.message||"Riwayat gagal disimpan");return d}catch(e){if(e instanceof SyntaxError)return {success:true};throw e}}
-$("historyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentItem)return;hideMessages();const button=$("saveHistoryButton");button.disabled=true;button.textContent="Menyimpan...";const i=currentItem;const data={idSiswa:i.dataset.idSiswa,namaSiswa:i.dataset.student,tutor:i.dataset.tutor||tutorName(),tanggal:i.dataset.date,jam:i.dataset.time,durasi:$("actualDuration").value.trim()+" menit",topik:$("topic").value.trim(),aktivitas:$("activities").value.trim(),hasil:$("result").value.trim(),catatan:$("tutorNote").value.trim()};if(!data.idSiswa){showMessage("errorMessage","ID siswa tidak ditemukan pada jadwal. Riwayat belum dikirim.");button.disabled=false;button.textContent="Simpan Riwayat";return}try{const r=await sendHistory(data);if(r&&r.success===false)throw new Error(r.message||"Riwayat gagal disimpan");
+$("historyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentItem)return;hideMessages();const button=$("saveHistoryButton");button.disabled=true;button.textContent="Menyimpan...";const i=currentItem;
+const data = {
+  idSiswa: i.dataset.idSiswa,
+  idJadwal: i.dataset.idJadwal,
+  idPermintaan: i.dataset.idPermintaan,
+  namaSiswa: i.dataset.student,
+  tutor: i.dataset.tutor || tutorName(),
+  tanggal: i.dataset.date,
+  jam: i.dataset.time,
+  jamMulai: i.dataset.start,
+  jamSelesai: i.dataset.end,durasi:$("actualDuration").value.trim()+" menit",topik:$("topic").value.trim(),aktivitas:$("activities").value.trim(),hasil:$("result").value.trim(),catatan:$("tutorNote").value.trim()};if(!data.idSiswa){showMessage("errorMessage","ID siswa tidak ditemukan pada jadwal. Riwayat belum dikirim.");button.disabled=false;button.textContent="Simpan Riwayat";return}try{const r=await sendHistory(data);if(r&&r.success===false)throw new Error(r.message||"Riwayat gagal disimpan");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           // Ambil ulang riwayat dari Google Sheets setelah berhasil menyimpan.
 await loadTutorHistories();
 
