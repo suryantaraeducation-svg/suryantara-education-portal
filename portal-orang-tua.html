@@ -2039,13 +2039,13 @@ function setMeetButton({
     const isRequestSession = Boolean(next.idPermintaan);
 
     const sessionData = {
-        idSiswa: next.idSiswa || auth.idSiswa,
-        idJadwal: isRequestSession ? "" : next.id,
-        idPermintaan: next.idPermintaan || "",
-        tanggalSesi: tanggalSesi,
-        jamMulai: startText,
-        jamSelesai: endText
-    };
+    idSiswa: next.idSiswa || auth.idSiswa,
+    idJadwal: next.idJadwal || (isRequestSession ? "" : next.id),
+    idPermintaan: next.idPermintaan || "",
+    tanggalSesi: tanggalSesi,
+    jamMulai: startText,
+    jamSelesai: endText
+};
 
     if(withinAccessWindow){
         if(/^https:\/\/\S+/i.test(String(link || "").trim())){
