@@ -413,7 +413,69 @@ if (tombolTolak && permintaan) {
     );
   });
 }
-item.querySelector(".remind-parent").addEventListener("click",()=>remindParent(s,dateKeyForItems,item.dataset.student));const mb=item.querySelector(".meet-open");if(ready)mb.addEventListener("click",()=>{const safe=meetLink(s);if(safe&&meetIsOpen(s))window.open(safe,"_blank","noopener,noreferrer")});list.appendChild(item)});updatePending();restoreDone();setIntervalMeet()}
+item.querySelector(".remind-parent").addEventListener("click",()=>remindParent(s,dateKeyForItems,item.dataset.student));
+                  
+                  
+                  
+const mb = item.querySelector(".meet-open");
+
+if (ready) {
+  mb.addEventListener("click", async () => {
+    const safe = meetLink(s);
+
+    if (!safe || !meetIsOpen(s)) return;
+
+    // Buka tab kosong terlebih dahulu agar tidak diblokir browser.
+    const meetWindow = window.open("about:blank", "_blank");
+
+    if (!meetWindow) {
+      alert("Izinkan pop-up untuk membuka Google Meet.");
+      return;
+    }
+
+    mb.disabled = true;
+    mb.textContent = "Mencatat konfirmasi...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "confirmTutorLesson",
+          sessionToken: auth.sessionToken,
+          data: {
+            idSiswa: item.dataset.idSiswa,
+            idJadwal: item.dataset.id,
+            tanggalSesi: item.dataset.date
+          }
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result || result.success !== true) {
+        throw new Error(
+          result?.message || "Konfirmasi tentor gagal dicatat."
+        );
+      }
+
+      meetWindow.opener = null;
+      meetWindow.location.href = safe;
+
+    } catch (error) {
+      meetWindow.close();
+      alert(error.message || "Gagal mencatat konfirmasi.");
+    } finally {
+      mb.disabled = false;
+      mb.textContent = "▶ Mulai Google Meet";
+    }
+  });
+}
+
+                  
+                  list.appendChild(item)});updatePending();restoreDone();setIntervalMeet()}
 function dayIndex(value){const v=String(value||"").trim().toLowerCase();return days.findIndex(d=>d.toLowerCase()===v)}
 function dateKeyForDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 function normalizeRequestDate(value){
