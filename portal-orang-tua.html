@@ -1776,6 +1776,35 @@ function setMeetButton({
             meetButton.querySelector("span").textContent = "Mencatat akses...";
 
             try {
+              // 1. Catat konfirmasi dari orang tua
+            meetButton.querySelector("span").textContent =
+                "Mencatat konfirmasi...";
+            
+            const confirmResponse = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain;charset=utf-8"
+                },
+                body: JSON.stringify({
+                    action: "confirmParentLesson",
+                    sessionToken: auth.sessionToken,
+                    data: sessionData
+                })
+            });
+            
+            const confirmResult = await confirmResponse.json();
+            
+            if (!confirmResult || !confirmResult.success) {
+                throw new Error(
+                    confirmResult && confirmResult.message
+                        ? confirmResult.message
+                        : "Konfirmasi pembelajaran gagal dicatat."
+                );
+            }
+            
+            // 2. Lanjutkan pencatatan akses Meet
+            meetButton.querySelector("span").textContent =
+                "Mencatat akses Meet...";
                 const response = await fetch(API_URL, {
                     method: "POST",
                     headers: {
