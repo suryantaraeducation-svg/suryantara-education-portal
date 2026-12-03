@@ -109,6 +109,77 @@ header{background:#fff;border-bottom:1px solid var(--border)}.header-inner{min-h
   </form>
  </section>
 </div>
+<div id="priceOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="priceTitle" aria-hidden="true">
+  <section class="profile-modal">
+
+    <div class="modal-head">
+      <div>
+        <h2 id="priceTitle">Kesepakatan Harga Belajar</h2>
+        <p>Atur paket dan durasi belajar siswa.</p>
+      </div>
+      <button class="close" id="closePrice"
+              type="button" aria-label="Tutup">×</button>
+    </div>
+
+    <form class="form" id="priceForm">
+      <input type="hidden" id="priceStudentId">
+
+      <div class="intro" id="priceStudentInfo">
+        Informasi siswa akan ditampilkan di sini.
+      </div>
+
+      <div class="group">
+        <label for="pricePackage">Nilai paket (Rp)</label>
+        <input id="pricePackage" type="number"
+               min="1" step="1" required
+               placeholder="Contoh: 1000000">
+      </div>
+
+      <div class="group">
+        <label for="priceDuration">Total durasi belajar (menit)</label>
+        <input id="priceDuration" type="number"
+               min="1" step="1" required
+               placeholder="Contoh: 900">
+        <small>Masukkan total menit belajar yang diperoleh siswa.</small>
+      </div>
+
+      <div class="intro" id="priceCalculation">
+        Tarif per menit akan dihitung otomatis.
+      </div>
+
+      <div class="group">
+        <label for="priceStartDate">Tanggal mulai berlaku</label>
+        <input id="priceStartDate" type="date" required>
+        <small>Untuk tahap awal, gunakan tanggal hari ini atau tanggal sebelumnya.</small>
+      </div>
+
+      <div class="group">
+        <label for="priceNote">Catatan kesepakatan</label>
+        <textarea id="priceNote" rows="3"
+                  maxlength="500"
+                  placeholder="Contoh: Kesepakatan paket belajar baru"></textarea>
+      </div>
+
+      <div class="group">
+        <label>Riwayat kesepakatan harga</label>
+        <div id="priceHistory">
+          <div class="empty">Memuat riwayat kesepakatan...</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn outline" type="button"
+                id="cancelPrice">Batal</button>
+        <button class="btn primary" type="submit"
+                id="savePrice">Simpan Kesepakatan</button>
+      </div>
+
+      <div class="feedback" id="priceFeedback"
+           role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</div>
 
 <script>
 "use strict";
@@ -818,77 +889,6 @@ form.addEventListener("submit",async e=>{
 });
 document.getElementById("searchInput").addEventListener("input",render);document.getElementById("closeProfile").addEventListener("click",closeProfile);document.getElementById("cancelProfile").addEventListener("click",closeProfile);profileOverlay.addEventListener("click",e=>{if(e.target===profileOverlay)closeProfile();});document.getElementById("closeSchedule").addEventListener("click",closeSchedule);document.getElementById("cancelSchedule").addEventListener("click",closeSchedule);overlay.addEventListener("click",e=>{if(e.target===overlay)closeSchedule();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("active"))closeSchedule();if(e.key==="Escape"&&profileOverlay.classList.contains("active"))closeProfile();});loadStudents();
 
-<div id="priceOverlay" role="dialog" aria-modal="true"
-     aria-labelledby="priceTitle" aria-hidden="true">
-  <section class="profile-modal">
-
-    <div class="modal-head">
-      <div>
-        <h2 id="priceTitle">Kesepakatan Harga Belajar</h2>
-        <p>Atur paket dan durasi belajar siswa.</p>
-      </div>
-      <button class="close" id="closePrice"
-              type="button" aria-label="Tutup">×</button>
-    </div>
-
-    <form class="form" id="priceForm">
-      <input type="hidden" id="priceStudentId">
-
-      <div class="intro" id="priceStudentInfo">
-        Informasi siswa akan ditampilkan di sini.
-      </div>
-
-      <div class="group">
-        <label for="pricePackage">Nilai paket (Rp)</label>
-        <input id="pricePackage" type="number"
-               min="1" step="1" required
-               placeholder="Contoh: 1000000">
-      </div>
-
-      <div class="group">
-        <label for="priceDuration">Total durasi belajar (menit)</label>
-        <input id="priceDuration" type="number"
-               min="1" step="1" required
-               placeholder="Contoh: 900">
-        <small>Masukkan total menit belajar yang diperoleh siswa.</small>
-      </div>
-
-      <div class="intro" id="priceCalculation">
-        Tarif per menit akan dihitung otomatis.
-      </div>
-
-      <div class="group">
-        <label for="priceStartDate">Tanggal mulai berlaku</label>
-        <input id="priceStartDate" type="date" required>
-        <small>Untuk tahap awal, gunakan tanggal hari ini atau tanggal sebelumnya.</small>
-      </div>
-
-      <div class="group">
-        <label for="priceNote">Catatan kesepakatan</label>
-        <textarea id="priceNote" rows="3"
-                  maxlength="500"
-                  placeholder="Contoh: Kesepakatan paket belajar baru"></textarea>
-      </div>
-
-      <div class="group">
-        <label>Riwayat kesepakatan harga</label>
-        <div id="priceHistory">
-          <div class="empty">Memuat riwayat kesepakatan...</div>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn outline" type="button"
-                id="cancelPrice">Batal</button>
-        <button class="btn primary" type="submit"
-                id="savePrice">Simpan Kesepakatan</button>
-      </div>
-
-      <div class="feedback" id="priceFeedback"
-           role="status" aria-live="polite"></div>
-    </form>
-  </section>
-</div>
 
 </script>
 </body>
