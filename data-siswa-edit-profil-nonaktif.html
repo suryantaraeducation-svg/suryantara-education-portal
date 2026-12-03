@@ -13,6 +13,46 @@ header{background:#fff;border-bottom:1px solid var(--border)}.header-inner{min-h
 .recommendations{margin-top:10px;display:grid;gap:7px}.recommendation-option{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid var(--border);border-radius:9px;background:#fff;font-size:12px}.recommendation-option input{margin-top:2px;accent-color:var(--navy)}.recommendation-option strong{display:block;color:var(--navy)}.recommendation-option small{display:block;color:var(--muted);margin-top:3px}.recommendation-empty{padding:10px;border-radius:9px;background:#fff8e8;color:#805b12;font-size:12px;line-height:1.5}.recommendation-loading{font-size:11px;color:var(--muted);padding:8px}@media(max-width:700px){.heading{display:block}.chip{display:inline-block;margin-top:12px}.panel-head{display:block}.search{width:100%;margin-top:14px}.student-card{grid-template-columns:1fr;padding:18px}.actions{display:grid;grid-template-columns:1fr 1fr;min-width:0}.breadcrumb{display:none}.form{padding:15px}.modal-head{padding:16px}}@media(max-width:390px){.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:space-between}.stat strong{margin:0}.actions{grid-template-columns:1fr}.times{grid-template-columns:1fr}}
 
 #profileOverlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(8,22,42,.68);padding:12px;align-items:center;justify-content:center;overflow-y:auto}#profileOverlay.active{display:flex}.profile-modal{background:#fff;width:min(680px,100%);max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;box-shadow:0 25px 80px #0005}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.profile-grid .group{margin:0}.profile-grid input,.profile-grid textarea,.profile-grid select{width:100%;padding:11px 12px;border:1px solid #d9dfe8;border-radius:10px;color:var(--text);background:#fff}.profile-grid .full{grid-column:1/-1}.danger{background:#fff0ee;color:var(--red);border:1px solid #f4c7c3}.actions .btn{white-space:normal}@media(max-width:520px){.profile-grid{grid-template-columns:1fr}.profile-grid .full{grid-column:auto}}
+#priceOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100001;
+  background:rgba(8,22,42,.68);
+  padding:12px;
+  align-items:center;
+  justify-content:center;
+  overflow-y:auto;
+}
+
+#priceOverlay.active{
+  display:flex;
+}
+
+.price-history-item{
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:8px;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.price-history-item strong{
+  color:var(--navy);
+}
+
+.price-history-item .badge{
+  display:inline-block;
+}
+
+.price-history-empty{
+  padding:14px;
+  background:#f6f8fb;
+  border-radius:10px;
+  color:var(--muted);
+  font-size:12px;
+}
 </style>
 </head>
 <body>
@@ -110,6 +150,7 @@ async function loadStudents(){
 
     students = data.map(s => ({
       id:s.id??s.idSiswa??"",
+      idAkun:s.idAkun??"",
       name:s.name??s.namaSiswa??"",
       level:s.level??s.jenjang??"",
       className:s.className??s.kelas??"",
@@ -145,10 +186,13 @@ function render(){
   const status=normalizeStatus(s.status),active=status==="Aktif",pending=status==="Pendaftar Baru",bc=active?"active":pending?"pending":"other";
   const verify=pending?'<button class="btn primary" type="button" data-verify="'+esc(s.id)+'">Verifikasi</button>':active?'<button class="btn muted-btn" type="button" disabled>✓ Sudah Aktif</button>':'';
   const sched=active?'<button class="btn gold" type="button" data-schedule="'+esc(s.id)+'">＋ Atur Jadwal</button>':'';
+   const price=active
+  ? '<button class="btn gold" type="button" data-price="'+esc(s.id)+'">💰 Atur Harga</button>'
+  : '';
   const edit='<button class="btn outline" type="button" data-edit="'+esc(s.id)+'">Edit Profil</button>';
   const deactivate=active?'<button class="btn danger" type="button" data-deactivate="'+esc(s.id)+'">Nonaktifkan</button>':'';
   const card=document.createElement("article");card.className="student-card";
-  card.innerHTML=`<div><div class="student-name">${esc(s.name||"Nama belum tersedia")}</div><div class="student-id">${esc(s.id||"ID siswa belum tersedia")}</div><div class="details"><span>🎓 ${esc(s.level||"Jenjang belum diisi")}${s.className?" · "+esc(s.className):""}</span>${s.school?"<span>🏫 "+esc(s.school)+"</span>":""}<span>📚 ${esc(s.program||"Program belum diisi")}</span>${s.parent?"<span>👪 "+esc(s.parent)+"</span>":""}${s.parentPhone?"<span>☎ "+esc(s.parentPhone)+"</span>":""}${s.note?"<span>📝 "+esc(s.note)+"</span>":""}${s.tarifPerJam!==""&&s.tarifPerJam!=null?"<span>💰 Tarif "+esc(new Intl.NumberFormat("id-ID").format(Number(s.tarifPerJam)))+"/jam</span>":""}</div><div class="status"><span>Status</span><span class="badge ${bc}">${esc(status)}</span></div></div><div class="actions">${verify}${sched}${edit}${deactivate}</div>`;
+  card.innerHTML=`<div><div class="student-name">${esc(s.name||"Nama belum tersedia")}</div><div class="student-id">${esc(s.id||"ID siswa belum tersedia")}</div><div class="details"><span>🎓 ${esc(s.level||"Jenjang belum diisi")}${s.className?" · "+esc(s.className):""}</span>${s.school?"<span>🏫 "+esc(s.school)+"</span>":""}<span>📚 ${esc(s.program||"Program belum diisi")}</span>${s.parent?"<span>👪 "+esc(s.parent)+"</span>":""}${s.parentPhone?"<span>☎ "+esc(s.parentPhone)+"</span>":""}${s.note?"<span>📝 "+esc(s.note)+"</span>":""}${s.tarifPerJam!==""&&s.tarifPerJam!=null?"<span>💰 Tarif "+esc(new Intl.NumberFormat("id-ID").format(Number(s.tarifPerJam)))+"/jam</span>":""}</div><div class="status"><span>Status</span><span class="badge ${bc}">${esc(status)}</span></div></div><div class="actions">${verify}${sched}${price}${edit}${deactivate}</div>`;
   list.appendChild(card);
  });
 }
@@ -238,7 +282,257 @@ function openProfile(id){
  profileOverlay.classList.add("active");profileOverlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
 }
 function closeProfile(){profileOverlay.classList.remove("active");profileOverlay.setAttribute("aria-hidden","true");document.body.style.overflow="";editingStudent=null;}
-function profileMessage(type,msg){profileFeedback.className="feedback show "+type;profileFeedback.textContent=msg;}
+// ========================================
+// KESEPAKATAN HARGA BELAJAR
+// ========================================
+
+const priceOverlay = document.getElementById("priceOverlay");
+const priceForm = document.getElementById("priceForm");
+const priceFeedback = document.getElementById("priceFeedback");
+const savePriceButton = document.getElementById("savePrice");
+
+let priceStudent = null;
+
+function getAdminAuth() {
+  try {
+    const auth = JSON.parse(
+      sessionStorage.getItem("suryantaraAuth") || "null"
+    );
+
+    if (
+      !auth ||
+      auth.role !== "Admin" ||
+      !auth.sessionToken
+    ) {
+      throw new Error("Sesi Admin tidak tersedia. Silakan login ulang.");
+    }
+
+    return auth;
+  } catch (error) {
+    throw new Error(
+      error.message || "Sesi Admin tidak valid."
+    );
+  }
+}
+
+function rupiah(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 2
+  }).format(Number(value) || 0);
+}
+
+function localDateValue() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function priceMessage(type, message) {
+  priceFeedback.className = "feedback show " + type;
+  priceFeedback.textContent = message;
+}
+
+function calculatePriceRate() {
+  const nilai = Number(
+    document.getElementById("pricePackage").value
+  );
+
+  const durasi = Number(
+    document.getElementById("priceDuration").value
+  );
+
+  const box = document.getElementById("priceCalculation");
+
+  if (
+    !Number.isFinite(nilai) ||
+    !Number.isInteger(durasi) ||
+    nilai <= 0 ||
+    durasi <= 0
+  ) {
+    box.textContent = "Tarif per menit akan dihitung otomatis.";
+    return;
+  }
+
+  const tarif = nilai / durasi;
+
+  box.innerHTML =
+    '<strong>Tarif per menit:</strong><br>' +
+    '<span style="font-size:20px;font-weight:800;color:#18794e">' +
+    esc(rupiah(tarif)) +
+    '</span><br><small>' +
+    esc(rupiah(nilai)) + " ÷ " +
+    esc(durasi.toLocaleString("id-ID")) +
+    " menit</small>";
+}
+
+async function openPrice(id) {
+  const s = students.find(
+    x => String(x.id) === String(id)
+  );
+
+  if (!s) {
+    alert("Data siswa tidak ditemukan.");
+    return;
+  }
+
+  if (normalizeStatus(s.status) !== "Aktif") {
+    alert("Kesepakatan harga hanya dapat diatur untuk siswa Aktif.");
+    return;
+  }
+
+  if (!s.idAkun) {
+    alert(
+      "ID akun orang tua tidak ditemukan untuk siswa ini.\n" +
+      "Periksa data Relasi_Akun_Siswa dan fungsi getStudents."
+    );
+    return;
+  }
+
+  try {
+    getAdminAuth();
+
+    priceStudent = s;
+    priceForm.reset();
+
+    document.getElementById("priceStudentId").value = s.id;
+    document.getElementById("priceStudentInfo").innerHTML =
+      '<strong>' + esc(s.name) + '</strong><br>' +
+      esc(s.level || "") + " " + esc(s.className || "") +
+      '<br>ID Siswa: ' + esc(s.id);
+
+    document.getElementById("priceStartDate").value =
+      localDateValue();
+
+    document.getElementById("priceStartDate").max =
+      localDateValue();
+
+    document.getElementById("priceHistory").innerHTML =
+      '<div class="empty">Memuat riwayat kesepakatan...</div>';
+
+    priceFeedback.className = "feedback";
+    priceFeedback.textContent = "";
+
+    savePriceButton.disabled = false;
+    savePriceButton.textContent = "Simpan Kesepakatan";
+
+    priceOverlay.classList.add("active");
+    priceOverlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    await loadPriceHistory(s);
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+async function loadPriceHistory(s) {
+  const auth = getAdminAuth();
+
+  const url =
+    API_URL +
+    "?action=getStudentPriceAgreementHistory" +
+    "&sessionToken=" + encodeURIComponent(auth.sessionToken) +
+    "&idAkun=" + encodeURIComponent(s.idAkun) +
+    "&idSiswa=" + encodeURIComponent(s.id);
+
+  const response = await fetch(url, {
+    method: "GET",
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("Gagal mengambil riwayat harga.");
+  }
+
+  const result = await response.json();
+
+  if (!result || !result.success || !Array.isArray(result.history)) {
+    throw new Error(
+      result && result.message
+        ? result.message
+        : "Format riwayat harga tidak valid."
+    );
+  }
+
+  const box = document.getElementById("priceHistory");
+
+  if (!result.history.length) {
+    box.innerHTML =
+      '<div class="price-history-empty">' +
+      'Belum ada riwayat kesepakatan harga.' +
+      '</div>';
+    return;
+  }
+
+  box.innerHTML = result.history.map(item => {
+    const status = String(item.status || "");
+    const active = status.toLowerCase() === "aktif";
+
+    return `
+      <div class="price-history-item">
+        <div>
+          <strong>${esc(rupiah(item.nilaiPaket))}</strong>
+          <span class="badge ${active ? "active" : "other"}">
+            ${esc(status)}
+          </span>
+        </div>
+        <div>
+          Durasi: ${esc(
+            Number(item.totalDurasiMenit || 0).toLocaleString("id-ID")
+          )} menit
+        </div>
+        <div>
+          Tarif: ${esc(rupiah(item.tarifPerMenit))}/menit
+        </div>
+        <div>
+          Mulai berlaku: ${esc(item.tanggalMulai || "-")}
+        </div>
+        <div>
+          Catatan: ${esc(item.catatan || "-")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function closePrice() {
+  priceOverlay.classList.remove("active");
+  priceOverlay.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  priceStudent = null;
+}
+
+document.getElementById("closePrice")
+  .addEventListener("click", closePrice);
+
+document.getElementById("cancelPrice")
+  .addEventListener("click", closePrice);
+
+priceOverlay.addEventListener("click", e => {
+  if (e.target === priceOverlay) closePrice();
+});
+
+document.addEventListener("keydown", e => {
+  if (
+    e.key === "Escape" &&
+    priceOverlay.classList.contains("active")
+  ) {
+    closePrice();
+  }
+});
+
+  document.getElementById("pricePackage")
+  .addEventListener("input", calculatePriceRate);
+
+document.getElementById("priceDuration")
+  .addEventListener("input", calculatePriceRate);
+  
+  function profileMessage(type,msg){profileFeedback.className="feedback show "+type;profileFeedback.textContent=msg;}
 profileForm.addEventListener("submit",async e=>{
  e.preventDefault();if(!editingStudent)return;
  let auth;try{auth=JSON.parse(sessionStorage.getItem("suryantaraAuth")||"null");}catch(err){auth=null;}
@@ -301,7 +595,175 @@ async function loadTutorRecommendations(day){
       result.map(t=>'<label class="recommendation-option"><input type="radio" name="tutor-'+esc(day)+'" value="'+esc(t.id)+'"><span><strong>'+esc(t.nama)+'</strong><small>'+esc(t.mataPelajaran)+' · '+esc(t.jenjang)+' · Tersedia '+esc(t.jamTersedia||"")+'</small></span></label>').join("");
   }catch(err){console.error(err);box.innerHTML='<div class="recommendation-empty">Gagal memuat rekomendasi: '+esc(err.message)+'</div>';}
 }
-list.addEventListener("click",e=>{const t=e.target;if(!(t instanceof Element))return;const v=t.closest("button[data-verify]"),s=t.closest("button[data-schedule]"),ed=t.closest("button[data-edit]"),de=t.closest("button[data-deactivate]");if(v){verifyStudentPage(v.dataset.verify);return;}if(s){openSchedule(s.dataset.schedule);return;}if(ed){openProfile(ed.dataset.edit);return;}if(de){deactivateStudentPage(de.dataset.deactivate);return;}});
+list.addEventListener("click", e => {
+  const t = e.target;
+
+  if (!(t instanceof Element)) return;
+
+  const v = t.closest("button[data-verify]");
+  const s = t.closest("button[data-schedule]");
+  const p = t.closest("button[data-price]");
+  const ed = t.closest("button[data-edit]");
+  const de = t.closest("button[data-deactivate]");
+
+  if (v) {
+    verifyStudentPage(v.dataset.verify);
+    return;
+  }
+
+  if (s) {
+    openSchedule(s.dataset.schedule);
+    return;
+  }
+
+  if (p) {
+    openPrice(p.dataset.price);
+    return;
+  }
+
+  if (ed) {
+    openProfile(ed.dataset.edit);
+    return;
+  }
+
+  if (de) {
+    deactivateStudentPage(de.dataset.deactivate);
+    return;
+  }
+});
+
+  priceForm.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!priceStudent) {
+    priceMessage("error", "Pilih siswa terlebih dahulu.");
+    return;
+  }
+
+  if (savePriceButton.disabled) return;
+
+  let auth;
+
+  try {
+    auth = getAdminAuth();
+  } catch (error) {
+    priceMessage("error", error.message);
+    return;
+  }
+
+  const nilaiPaket = Number(
+    document.getElementById("pricePackage").value
+  );
+
+  const totalDurasiMenit = Number(
+    document.getElementById("priceDuration").value
+  );
+
+  const tanggalMulai =
+    document.getElementById("priceStartDate").value;
+
+  const catatan =
+    document.getElementById("priceNote").value.trim();
+
+  if (
+    !Number.isSafeInteger(nilaiPaket) ||
+    nilaiPaket <= 0
+  ) {
+    priceMessage("error", "Nilai paket harus berupa angka rupiah positif.");
+    return;
+  }
+
+  if (
+    !Number.isSafeInteger(totalDurasiMenit) ||
+    totalDurasiMenit <= 0
+  ) {
+    priceMessage("error", "Durasi harus berupa bilangan menit positif.");
+    return;
+  }
+
+  if (!tanggalMulai || tanggalMulai > localDateValue()) {
+    priceMessage(
+      "error",
+      "Tanggal mulai harus hari ini atau tanggal sebelumnya."
+    );
+    return;
+  }
+
+  const konfirmasi = confirm(
+    "Simpan kesepakatan harga baru?\n\n" +
+    "Siswa: " + priceStudent.name + "\n" +
+    "Nilai paket: " + rupiah(nilaiPaket) + "\n" +
+    "Durasi: " + totalDurasiMenit + " menit\n" +
+    "Tarif per menit: " + rupiah(nilaiPaket / totalDurasiMenit) +
+    "\n\nKesepakatan aktif sebelumnya akan menjadi Nonaktif."
+  );
+
+  if (!konfirmasi) return;
+
+  savePriceButton.disabled = true;
+  savePriceButton.textContent = "Menyimpan...";
+
+  try {
+    const data = {
+      idAkun: priceStudent.idAkun,
+      idSiswa: priceStudent.id,
+      nilaiPaket: nilaiPaket,
+      totalDurasiMenit: totalDurasiMenit,
+      tanggalMulai: tanggalMulai,
+      catatan: catatan,
+      dryRun: false
+    };
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "adminSaveStudentPriceAgreement",
+        sessionToken: auth.sessionToken,
+        data: data
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result || !result.success) {
+      throw new Error(
+        result && result.message
+          ? result.message
+          : "Kesepakatan harga gagal disimpan."
+      );
+    }
+
+    priceMessage(
+      "success",
+      result.message || "Kesepakatan harga berhasil disimpan."
+    );
+
+    await loadPriceHistory(priceStudent);
+
+    savePriceButton.textContent = "Berhasil Disimpan";
+
+  } catch (error) {
+    console.error("Kesalahan menyimpan kesepakatan:", error);
+
+    priceMessage(
+      "error",
+      "Gagal menyimpan kesepakatan: " + error.message
+    );
+
+    savePriceButton.disabled = false;
+    savePriceButton.textContent = "Coba Simpan Lagi";
+    return;
+  }
+
+  savePriceButton.disabled = false;
+
+  setTimeout(() => {
+    closePrice();
+  }, 1200);
+});
 document.querySelectorAll('#dayScheduleList input[name="days"]').forEach(cb=>cb.addEventListener("change",()=>{
   const item=cb.closest(".day-item");item.classList.toggle("selected",cb.checked);
   item.querySelectorAll('input[type="time"]').forEach(i=>{i.disabled=!cb.checked;i.required=cb.checked;if(!cb.checked)i.value="";});
@@ -355,6 +817,79 @@ form.addEventListener("submit",async e=>{
   }
 });
 document.getElementById("searchInput").addEventListener("input",render);document.getElementById("closeProfile").addEventListener("click",closeProfile);document.getElementById("cancelProfile").addEventListener("click",closeProfile);profileOverlay.addEventListener("click",e=>{if(e.target===profileOverlay)closeProfile();});document.getElementById("closeSchedule").addEventListener("click",closeSchedule);document.getElementById("cancelSchedule").addEventListener("click",closeSchedule);overlay.addEventListener("click",e=>{if(e.target===overlay)closeSchedule();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("active"))closeSchedule();if(e.key==="Escape"&&profileOverlay.classList.contains("active"))closeProfile();});loadStudents();
+
+<div id="priceOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="priceTitle" aria-hidden="true">
+  <section class="profile-modal">
+
+    <div class="modal-head">
+      <div>
+        <h2 id="priceTitle">Kesepakatan Harga Belajar</h2>
+        <p>Atur paket dan durasi belajar siswa.</p>
+      </div>
+      <button class="close" id="closePrice"
+              type="button" aria-label="Tutup">×</button>
+    </div>
+
+    <form class="form" id="priceForm">
+      <input type="hidden" id="priceStudentId">
+
+      <div class="intro" id="priceStudentInfo">
+        Informasi siswa akan ditampilkan di sini.
+      </div>
+
+      <div class="group">
+        <label for="pricePackage">Nilai paket (Rp)</label>
+        <input id="pricePackage" type="number"
+               min="1" step="1" required
+               placeholder="Contoh: 1000000">
+      </div>
+
+      <div class="group">
+        <label for="priceDuration">Total durasi belajar (menit)</label>
+        <input id="priceDuration" type="number"
+               min="1" step="1" required
+               placeholder="Contoh: 900">
+        <small>Masukkan total menit belajar yang diperoleh siswa.</small>
+      </div>
+
+      <div class="intro" id="priceCalculation">
+        Tarif per menit akan dihitung otomatis.
+      </div>
+
+      <div class="group">
+        <label for="priceStartDate">Tanggal mulai berlaku</label>
+        <input id="priceStartDate" type="date" required>
+        <small>Untuk tahap awal, gunakan tanggal hari ini atau tanggal sebelumnya.</small>
+      </div>
+
+      <div class="group">
+        <label for="priceNote">Catatan kesepakatan</label>
+        <textarea id="priceNote" rows="3"
+                  maxlength="500"
+                  placeholder="Contoh: Kesepakatan paket belajar baru"></textarea>
+      </div>
+
+      <div class="group">
+        <label>Riwayat kesepakatan harga</label>
+        <div id="priceHistory">
+          <div class="empty">Memuat riwayat kesepakatan...</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn outline" type="button"
+                id="cancelPrice">Batal</button>
+        <button class="btn primary" type="submit"
+                id="savePrice">Simpan Kesepakatan</button>
+      </div>
+
+      <div class="feedback" id="priceFeedback"
+           role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</div>
+
 </script>
 </body>
 </html>
