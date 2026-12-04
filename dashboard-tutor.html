@@ -827,7 +827,27 @@ await loadTutorHistories();
 
 // Perbarui tanda pada kalender dan tombol riwayat.
 renderTutorCalendar();
-restoreDone();const b=i.querySelector(".history-open");b.textContent="✓ Riwayat tersimpan";b.classList.add("btn-done");b.disabled=true;updatePending();showMessage("successMessage","Permintaan riwayat telah dikirim. Periksa tab Riwayat di Google Sheets untuk memastikan data tersimpan.");$("historyForm").reset()}catch(err){console.error(err);showMessage("errorMessage",`Riwayat belum dapat dipastikan tersimpan: ${err.message||"Periksa koneksi dan Apps Script."}`)}finally{button.disabled=false;button.textContent="Simpan Riwayat"}});
+restoreDone();const b=i.querySelector(".history-open");b.textContent="✓ Riwayat tersimpan";b.classList.add("btn-done");b.disabled=true;updatePending();const pesanBilling = r?.billing?.message || "";
+
+if (
+  pesanBilling.toLowerCase().includes("kesepakatan harga") &&
+  r?.billing?.success === false
+) {
+  showMessage(
+    "successMessage",
+    "Riwayat pembelajaran berhasil disimpan, tetapi pemotongan saldo belum dapat diproses karena kesepakatan harga untuk siswa ini belum tersedia. Silakan hubungi Admin."
+  );
+} else if (r?.billing?.success === false) {
+  showMessage(
+    "successMessage",
+    "Riwayat pembelajaran berhasil disimpan, tetapi pemotongan saldo belum berhasil diproses: " + pesanBilling
+  );
+} else {
+  showMessage(
+    "successMessage",
+    "Riwayat pembelajaran berhasil disimpan."
+  );
+}$("historyForm").reset()}catch(err){console.error(err);showMessage("errorMessage",`Riwayat belum dapat dipastikan tersimpan: ${err.message||"Periksa koneksi dan Apps Script."}`)}finally{button.disabled=false;button.textContent="Simpan Riwayat"}});
 setInterval(setIntervalMeet,20000);
 if(auth)loadSchedules();
 </script>
