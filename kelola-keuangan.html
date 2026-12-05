@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id" class="admin-auth-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelola Keuangan | Suryantara Education</title>
+<style>
+:root{--navy:#0b1f3a;--navy2:#16365f;--gold:#d7aa3d;--bg:#f5f7fb;--text:#172033;--muted:#687386;--border:#e2e8f0;--white:#fff;--green:#16834a;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:#fff;padding:17px 24px}.header-inner{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-size:19px;font-weight:800}.brand span{color:var(--gold)}.header-right{font-size:13px;color:#e6edf7}
+.container{max-width:1120px;margin:28px auto;padding:0 20px}.back{display:inline-block;color:#956c10;text-decoration:none;font-size:13px;font-weight:700;margin-bottom:18px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:800;color:#a77b16;margin:0 0 7px}h1{font-size:28px;color:var(--navy);margin:0 0 7px}.heading p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.status{background:#eaf7ee;color:#17643b;padding:9px 12px;border-radius:30px;font-size:12px;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.tab{border:1px solid var(--border);background:#fff;color:#526075;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 5px 18px rgba(20,35,60,.04);margin-bottom:18px}.panel h2{font-size:18px;color:var(--navy);margin:0 0 7px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#344054}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cfd7e3;border-radius:9px;background:#fff;font:14px Arial;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:#9b7a2b;box-shadow:0 0 0 3px rgba(215,170,61,.15)}textarea{min-height:86px;resize:vertical}.hint{font-size:11px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:9px;padding:12px 17px;font-size:13px;font-weight:700;cursor:pointer}.btn-primary{background:var(--navy);color:#fff}.btn-secondary{background:#eef2f7;color:#344054}.btn:disabled{opacity:.55;cursor:not-allowed}.notice{padding:13px 15px;border-radius:10px;font-size:13px;line-height:1.55;margin-top:15px;display:none}.notice.info{display:block;background:#eff6ff;color:#1d4e89;border:1px solid #cfe1fb}.notice.success{display:block;background:#ecfdf3;color:#17643b;border:1px solid #b7ebc9}.notice.error{display:block;background:#fff1f0;color:#9f241b;border:1px solid #ffd1cc}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.summary-card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:16px}.summary-card span{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.summary-card strong{font-size:18px;color:var(--navy)}.account-detail{background:#f8fafc;border:1px solid var(--border);padding:13px;border-radius:10px;margin-top:12px;font-size:13px;line-height:1.7;display:none}.account-detail strong{color:var(--navy)}.hidden{display:none!important}.footer-note{font-size:12px;color:var(--muted);line-height:1.6;margin:18px 2px}footer{text-align:center;color:#8993a3;font-size:12px;padding:20px}
+html.admin-auth-pending body{visibility:hidden}html.admin-auth-ready body{visibility:visible}
+@media(max-width:650px){header{padding:15px}.header-inner{align-items:flex-start;flex-direction:column}.container{margin:22px auto;padding:0 14px}.heading{flex-direction:column}.heading h1{font-size:25px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:17px}.summary{grid-template-columns:1fr}.summary-card strong{font-size:17px}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px 8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand">SURYANTARA <span>EDUCATION</span></div><div class="header-right">🔐 Area Administrasi · Keuangan</div></div></header>
+<main class="container">
+<a class="back" href="dashboard-admin.html">← Kembali ke Dashboard Admin</a>
+<section class="heading"><div><p class="eyebrow">PUSAT PENGELOLAAN</p><h1>Kelola Keuangan &amp; Saldo</h1><p>Catat saldo awal keluarga dan pembayaran belajar melalui satu pintu administrasi.</p></div><span class="status">● Sesi Admin</span></section>
+<div class="summary">
+  <div class="summary-card"><span>Jenis transaksi tersedia</span><strong>3 jenis</strong></div>
+  <div class="summary-card"><span>Dasar pencatatan</span><strong>ID Akun Keluarga</strong></div>
+  <div class="summary-card"><span>Tempat penyimpanan</span><strong>Transaksi_Saldo</strong></div>
+</div>
+<nav class="tabs" aria-label="Menu keuangan">
+  <button class="tab active" type="button" data-tab="opening">Saldo Awal</button>
+  <button class="tab" type="button" data-tab="payment">Tambah Saldo</button>
+  <button class="tab" type="button" data-tab="guide">Panduan</button>
+</nav>
+<section class="panel" id="openingPanel">
+  <h2>Input Saldo Awal Keluarga</h2>
+  <p class="sub">Masukkan sisa saldo keluarga yang sudah dihitung dari rekap pembayaran dan biaya pembelajaran sebelum sistem keuangan baru digunakan. Tanggal transaksi otomatis mengikuti waktu server. Saldo awal hanya dapat dicatat satu kali untuk setiap akun keluarga.</p>
+  <form id="openingForm">
+    <div class="form-grid">
+      <div class="field full"><label for="openingAccount">Akun Orang Tua</label><select id="openingAccount" required><option value="">Memuat daftar akun...</option></select><div class="hint">Daftar akun diambil dari data akun orang tua yang dikelola sistem.</div><div class="account-detail" id="openingAccountDetail"></div></div>
+      <div class="field"><label for="openingAmount">Nominal Saldo Awal (Rp)</label><input id="openingAmount" type="number" min="1" step="1" placeholder="Contoh: 500000" required></div>
+      <div class="field full"><label for="openingNote">Keterangan / Dasar Perhitungan</label><textarea id="openingNote" required placeholder="Contoh: Saldo tersisa berdasarkan rekap pembayaran dan riwayat pembelajaran sampai 4 Desember 2026."></textarea></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="openingPreview" type="submit">Periksa Saldo Awal</button><button class="btn btn-secondary" type="reset">Kosongkan</button></div>
+  </form>
+  <div id="openingNotice" class="notice" role="status"></div>
+  <div id="openingConfirm" class="hidden"><div class="notice info" id="openingPreviewText"></div><div class="actions"><button class="btn btn-primary" id="openingSave" type="button">Konfirmasi &amp; Simpan Saldo Awal</button><button class="btn btn-secondary" id="openingCancel" type="button">Batalkan</button></div></div>
+</section>
+<section class="panel hidden" id="paymentPanel">
+  <h2>Tambah Saldo / Pembayaran Les</h2>
+  <p class="sub">Gunakan menu ini setiap kali orang tua melakukan pembayaran atau pengisian saldo berikutnya. Pembayaran akan dicatat sebagai transaksi kredit baru dengan tanggal dan waktu server.</p>
+  <form id="paymentForm">
+    <div class="form-grid">
+      <div class="field full"><label for="paymentAccount">Akun Orang Tua</label><select id="paymentAccount" required><option value="">Memuat daftar akun...</option></select><div class="account-detail" id="paymentAccountDetail"></div></div>
+      <div class="field"><label for="paymentAmount">Nominal Pembayaran (Rp)</label><input id="paymentAmount" type="number" min="1" step="1" placeholder="Contoh: 300000" required></div>
+      <div class="field full"><label for="paymentNote">Keterangan</label><textarea id="paymentNote" required placeholder="Contoh: Pembayaran paket belajar bulan Desember 2026."></textarea></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" id="paymentPreview" type="submit">Periksa Pembayaran</button><button class="btn btn-secondary" type="reset">Kosongkan</button></div>
+  </form>
+  <div id="paymentNotice" class="notice" role="status"></div>
+  <div id="paymentConfirm" class="hidden"><div class="notice info" id="paymentPreviewText"></div><div class="actions"><button class="btn btn-primary" id="paymentSave" type="button">Konfirmasi &amp; Simpan Pembayaran</button><button class="btn btn-secondary" id="paymentCancel" type="button">Batalkan</button></div></div>
+</section>
+<section class="panel hidden" id="guidePanel">
+  <h2>Panduan Pencatatan Keuangan</h2>
+  <p class="sub">Gunakan jenis transaksi sesuai tujuan pencatatannya.</p>
+  <div style="display:grid;gap:12px">
+    <div class="account-detail" style="display:block"><strong>Saldo Awal</strong><br>Untuk migrasi saldo lama. Nominal merupakan sisa uang keluarga setelah pembayaran terdahulu dikurangi biaya pembelajaran yang sudah digunakan. Hanya boleh dicatat sekali per akun.</div>
+    <div class="account-detail" style="display:block"><strong>Pembayaran</strong><br>Untuk uang yang diterima setelah sistem pencatatan baru berjalan. Setiap pembayaran harus mempunyai referensi transaksi unik.</div>
+    <div class="account-detail" style="display:block"><strong>Penyesuaian</strong><br>Untuk koreksi saldo yang memiliki alasan jelas. Fitur ini belum disediakan pada formulir ini agar koreksi tidak dilakukan tanpa prosedur pemeriksaan.</div>
+  </div>
+  <p class="footer-note">Seluruh transaksi saldo awal dan pembayaran akan dicatat pada sheet <b>Transaksi_Saldo</b>. Saldo keluarga dihitung dari total Kredit dikurangi total Debit. Jangan menginput transaksi yang sama dua kali.</p>
+</section>
+<p class="footer-note">Catatan: halaman ini menggunakan API transaksi keuangan Admin yang tersedia pada Apps Script. Riwayat transaksi dan saldo berjalan belum ditampilkan di halaman ini; fokus versi pertama adalah pencatatan saldo awal dan pembayaran secara aman.</p>
+</main>
+<footer>Suryantara Education · Belajar Hari Ini, Bersinar Esok Hari</footer>
+<script>
+(function(){
+  "use strict";
+  const API_URL="https://script.google.com/macros/s/AKfycbyJMViFLWpmuHeHj8qPntVDfwHzM1WakDjwY8UTOnrH14PHOZQFnw0E-tIGpz57KPtS/exec";
+  const LOGIN_URL="login.html";
+  let auth=null;
+  let accounts=[];
+  let pendingOpening=null;
+  let pendingPayment=null;
+
+  function goToLogin(){try{sessionStorage.removeItem("suryantaraAuth");}catch(e){}window.location.replace(LOGIN_URL);}
+  function showNotice(id,message,type){const el=document.getElementById(id);el.className="notice "+type;el.textContent=message;}
+  function clearNotice(id){const el=document.getElementById(id);el.className="notice";el.textContent="";}
+  function rupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value)||0);}
+  function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+  async function apiPost(action,data){
+    const response=await fetch(API_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:action,sessionToken:auth.sessionToken,data:data||{}})});
+    if(!response.ok)throw new Error("Koneksi ke server gagal (HTTP "+response.status+").");
+    const result=await response.json();
+    if(!result)throw new Error("Server mengirim respons kosong.");
+    return result;
+  }
+
+  async function validateSession(){
+    try{auth=JSON.parse(sessionStorage.getItem("suryantaraAuth")||"null");}catch(e){auth=null;}
+    if(!auth||auth.role!=="Admin"||!auth.sessionToken){goToLogin();return false;}
+    if(auth.sessionExpiresAt){const expiry=new Date(auth.sessionExpiresAt).getTime();if(!Number.isFinite(expiry)||expiry<=Date.now()){goToLogin();return false;}}
+    try{
+      const response=await fetch(API_URL+"?action=validateAdminSession&sessionToken="+encodeURIComponent(auth.sessionToken)+"&_="+Date.now(),{method:"GET",cache:"no-store",redirect:"follow"});
+      if(!response.ok)throw new Error("Validasi sesi gagal.");
+      const result=await response.json();
+      if(!result||result.success!==true){goToLogin();return false;}
+      document.documentElement.classList.remove("admin-auth-pending");document.documentElement.classList.add("admin-auth-ready");return true;
+    }catch(error){document.body.innerHTML='<main style="max-width:560px;margin:12vh auto;padding:28px;font-family:Arial;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px"><h2 style="color:#0b1f3a">Halaman belum dapat dibuka</h2><p>Sesi Admin belum dapat diverifikasi. Periksa koneksi atau deployment Apps Script, lalu login kembali.</p><a href="'+LOGIN_URL+'">Kembali ke Login</a></main>';document.documentElement.classList.remove("admin-auth-pending");document.documentElement.classList.add("admin-auth-ready");return false;}
+  }
+
+  function fillAccountSelect(selectId,detailId){
+    const select=document.getElementById(selectId);
+    const parents=accounts.filter(a=>a.jenis==="Orang Tua"&&String(a.status||"").trim().toLowerCase()==="aktif");
+    select.innerHTML='<option value="">Pilih akun orang tua</option>'+parents.map(a=>'<option value="'+escapeHtml(a.idAkun)+'">'+escapeHtml(a.nama||"Tanpa nama")+' — '+escapeHtml(a.idAkun)+'</option>').join("");
+    select.addEventListener("change",()=>{
+      const account=parents.find(a=>a.idAkun===select.value);
+      const detail=document.getElementById(detailId);
+      if(!account){detail.style.display="none";detail.innerHTML="";return;}
+      detail.innerHTML='<strong>'+escapeHtml(account.nama||"Orang Tua")+'</strong><br>ID Akun: '+escapeHtml(account.idAkun)+'<br>Status: '+escapeHtml(account.status||"-");
+      detail.style.display="block";
+    });
+    if(!parents.length)select.innerHTML='<option value="">Tidak ada akun orang tua aktif</option>';
+  }
+
+  async function loadAccounts(){
+    const result=await apiPost("adminGetAccounts",{});
+    if(result.success!==true||!Array.isArray(result.accounts))throw new Error(result.message||"Daftar akun tidak berhasil dimuat.");
+    accounts=result.accounts;
+    fillAccountSelect("openingAccount","openingAccountDetail");
+    fillAccountSelect("paymentAccount","paymentAccountDetail");
+  }
+
+  function setTab(tab){
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+    document.getElementById("openingPanel").classList.toggle("hidden",tab!=="opening");
+    document.getElementById("paymentPanel").classList.toggle("hidden",tab!=="payment");
+    document.getElementById("guidePanel").classList.toggle("hidden",tab!=="guide");
+  }
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+
+  function makeReference(prefix,id){
+    const safe=String(id||"").replace(/[^a-zA-Z0-9_-]/g,"");
+    if(prefix==="SALDO-AWAL")return "SALDO-AWAL-"+safe;
+    return "PEMBAYARAN-"+Date.now()+"-"+Math.random().toString(36).slice(2,9).toUpperCase();
+  }
+
+  document.getElementById("openingForm").addEventListener("submit",async function(e){
+    e.preventDefault();clearNotice("openingNotice");
+    const idAkun=document.getElementById("openingAccount").value;
+    const account=accounts.find(a=>a.idAkun===idAkun&&a.jenis==="Orang Tua");
+    const nominal=Number(document.getElementById("openingAmount").value);
+    const keterangan=document.getElementById("openingNote").value.trim();
+    if(!account||!Number.isSafeInteger(nominal)||nominal<=0||!keterangan){showNotice("openingNotice","Periksa kembali akun, nominal, dan keterangan.","error");return;}
+    const data={idAkun:idAkun,jenisTransaksi:"Saldo Awal",arah:"KREDIT",nominal:nominal,keterangan:keterangan,referensi:makeReference("SALDO-AWAL",idAkun),dryRun:true};
+    const btn=document.getElementById("openingPreview");btn.disabled=true;btn.textContent="Memeriksa...";
+    try{
+      const result=await apiPost("adminRecordFamilyBalanceTransaction",data);
+      if(result.success!==true||result.dryRun!==true)throw new Error(result.message||"Pemeriksaan saldo awal tidak berhasil.");
+      pendingOpening=Object.assign({},data,{dryRun:false});
+      document.getElementById("openingPreviewText").textContent="Periksa sebelum menyimpan: "+(account.nama||"Orang Tua")+" · "+idAkun+" · Saldo awal "+rupiah(nominal)+". Saldo setelah pencatatan (menurut simulasi): "+rupiah(result.saldoBaru)+". Belum ada data yang disimpan.";
+      document.getElementById("openingConfirm").classList.remove("hidden");
+      showNotice("openingNotice","Pemeriksaan berhasil. Silakan periksa ringkasan, lalu konfirmasi penyimpanan.","success");
+    }catch(error){showNotice("openingNotice",error.message||"Terjadi kesalahan.","error");}
+    finally{btn.disabled=false;btn.textContent="Periksa Saldo Awal";}
+  });
+
+  document.getElementById("openingSave").addEventListener("click",async function(){
+    if(!pendingOpening)return;
+    const btn=this;btn.disabled=true;btn.textContent="Menyimpan...";
+    try{
+      const result=await apiPost("adminRecordFamilyBalanceTransaction",pendingOpening);
+      if(result.success!==true||result.dryRun===true)throw new Error(result.message||"Saldo awal belum berhasil disimpan.");
+      showNotice("openingNotice",result.message||"Saldo awal berhasil dicatat.","success");
+      document.getElementById("openingConfirm").classList.add("hidden");
+      document.getElementById("openingForm").reset();document.getElementById("openingAccountDetail").style.display="none";pendingOpening=null;
+    }catch(error){showNotice("openingNotice",error.message||"Gagal menyimpan saldo awal.","error");}
+    finally{btn.disabled=false;btn.textContent="Konfirmasi & Simpan Saldo Awal";}
+  });
+  document.getElementById("openingCancel").addEventListener("click",()=>{pendingOpening=null;document.getElementById("openingConfirm").classList.add("hidden");clearNotice("openingNotice");});
+
+  document.getElementById("paymentForm").addEventListener("submit",async function(e){
+    e.preventDefault();clearNotice("paymentNotice");
+    const idAkun=document.getElementById("paymentAccount").value;
+    const account=accounts.find(a=>a.idAkun===idAkun&&a.jenis==="Orang Tua");
+    const nominal=Number(document.getElementById("paymentAmount").value);
+    const keterangan=document.getElementById("paymentNote").value.trim();
+    if(!account||!Number.isSafeInteger(nominal)||nominal<=0||!keterangan){showNotice("paymentNotice","Periksa kembali akun, nominal, dan keterangan.","error");return;}
+    const data={idAkun:idAkun,jenisTransaksi:"Pembayaran",arah:"KREDIT",nominal:nominal,keterangan:keterangan,referensi:makeReference("PEMBAYARAN",idAkun),dryRun:true};
+    const btn=document.getElementById("paymentPreview");btn.disabled=true;btn.textContent="Memeriksa...";
+    try{
+      const result=await apiPost("adminRecordFamilyBalanceTransaction",data);
+      if(result.success!==true||result.dryRun!==true)throw new Error(result.message||"Pemeriksaan pembayaran tidak berhasil.");
+      pendingPayment=Object.assign({},data,{dryRun:false});
+      document.getElementById("paymentPreviewText").textContent="Periksa sebelum menyimpan: "+(account.nama||"Orang Tua")+" · "+idAkun+" · Pembayaran "+rupiah(nominal)+". Saldo setelah pencatatan (menurut simulasi): "+rupiah(result.saldoBaru)+". Belum ada data yang disimpan.";
+      document.getElementById("paymentConfirm").classList.remove("hidden");
+      showNotice("paymentNotice","Pemeriksaan berhasil. Silakan periksa ringkasan, lalu konfirmasi penyimpanan.","success");
+    }catch(error){showNotice("paymentNotice",error.message||"Terjadi kesalahan.","error");}
+    finally{btn.disabled=false;btn.textContent="Periksa Pembayaran";}
+  });
+
+  document.getElementById("paymentSave").addEventListener("click",async function(){
+    if(!pendingPayment)return;
+    const btn=this;btn.disabled=true;btn.textContent="Menyimpan...";
+    try{
+      const result=await apiPost("adminRecordFamilyBalanceTransaction",pendingPayment);
+      if(result.success!==true||result.dryRun===true)throw new Error(result.message||"Pembayaran belum berhasil disimpan.");
+      showNotice("paymentNotice",result.message||"Pembayaran berhasil dicatat.","success");
+      document.getElementById("paymentConfirm").classList.add("hidden");
+      document.getElementById("paymentForm").reset();document.getElementById("paymentAccountDetail").style.display="none";pendingPayment=null;
+    }catch(error){showNotice("paymentNotice",error.message||"Gagal menyimpan pembayaran.","error");}
+    finally{btn.disabled=false;btn.textContent="Konfirmasi & Simpan Pembayaran";}
+  });
+  document.getElementById("paymentCancel").addEventListener("click",()=>{pendingPayment=null;document.getElementById("paymentConfirm").classList.add("hidden");clearNotice("paymentNotice");});
+
+
+  (async function init(){
+    const valid=await validateSession();if(!valid)return;
+    try{await loadAccounts();}
+    catch(error){showNotice("openingNotice","Daftar akun gagal dimuat: "+(error.message||"Kesalahan server"),"error");showNotice("paymentNotice","Daftar akun gagal dimuat: "+(error.message||"Kesalahan server"),"error");}
+  })();
+})();
+</script>
+</body>
+</html>
