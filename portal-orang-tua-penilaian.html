@@ -1658,7 +1658,7 @@ function showDetails(key){
                 html += `
                     <div class="schedule-meta"
                          style="margin-top:14px">
-                        <b>📘 Riwayat & Catatan Tutor</b>
+                        <b>📘 Riwayat Belajar</b>
                     </div>
                 `;
 
@@ -1675,18 +1675,9 @@ function showDetails(key){
                         ""
                     );
 
-                    const result = firstValue(
-                        h,
-                        ["result","hasil","hasilBelajar","hasil_belajar"],
-                        ""
-                    );
+                    
 
-                    const note = firstValue(
-                        h,
-                        ["tutorNote","note","catatan","catatanTutor","catatan_tutor"],
-                        ""
-                    );
-
+                    
                     const subject = firstValue(
                         h,
                         ["program","subject","mataPelajaran","mata_pelajaran"],
@@ -1727,20 +1718,11 @@ function showDetails(key){
                                 : ""
                             }
 
-                            ${result
-                                ? `<b>Hasil belajar:</b> ${escapeHTML(result)}<br>`
-                                : ""
-                            }
-
-                            ${note
-                                ? `<b>Catatan tutor:</b> ${escapeHTML(note)}`
-                                : ""
-                            }
-
-                           ${!topic && !activity && !result && !note && !subject && !duration
-                                  ? "Riwayat sesi tercatat, tetapi detailnya belum tersedia."
-                                  : ""
-                              }
+                            
+                           ${!topic && !activity && !subject && !duration
+                            ? "Riwayat sesi tercatat, tetapi detailnya belum tersedia."
+                            : ""
+                        }
                         </div>
                     `;
                     const assessments = Array.isArray(h.assessments) ? h.assessments : [];
