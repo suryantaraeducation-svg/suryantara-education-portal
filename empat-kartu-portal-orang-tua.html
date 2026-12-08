@@ -21,22 +21,39 @@
   color:var(--se-navy);
   font-family:Inter,"Segoe UI",Arial,sans-serif;
 }
-.parent-dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.parent-dashboard-logo{display:block;width:190px;height:auto;max-width:70%;object-fit:contain}
-.parent-logout{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 13px;border:0;border-radius:20px;
-  background:#e8ecf2;color:#26384d;
-  font:500 14px Inter,"Segoe UI",Arial,sans-serif;
-  cursor:pointer;
+.parent-dashboard-header{
+  display:flex;align-items:center;justify-content:flex-start;gap:16px;
+  margin-bottom:15px;
 }
-.parent-logout svg{width:17px;height:17px;display:block}
-.parent-logout svg path,
-.parent-logout svg polyline,
-.parent-logout svg line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.parent-dashboard-welcome{margin:15px 0 17px}
-.parent-dashboard-welcome h1{margin:0 0 7px;font-size:clamp(25px,3vw,32px);line-height:1.25;font-weight:600;letter-spacing:-.45px;color:var(--se-navy)}
-.parent-dashboard-welcome p{margin:0;color:var(--se-muted);font-size:16px;line-height:1.5}
+.parent-dashboard-logo{
+  display:block;width:190px;height:auto;max-width:70%;object-fit:contain;
+}
+
+/* Sapaan dan tombol Keluar sejajar */
+.parent-dashboard-welcome{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;margin:15px 0 22px;
+}
+.parent-dashboard-welcome-info{flex:1;min-width:0}
+.parent-dashboard-welcome h1{
+  margin:0 0 7px;font-size:clamp(25px,3vw,32px);line-height:1.25;
+  font-weight:600;letter-spacing:-.45px;color:var(--se-navy)
+}
+.parent-dashboard-welcome p{
+  margin:0;color:var(--se-muted);font-size:16px;line-height:1.5
+}
+
+/* Tombol Keluar diperbesar sekitar 3x */
+.parent-logout{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+  gap:12px;min-width:150px;min-height:60px;padding:14px 20px;
+  border:0;border-radius:15px;background:#e8ecf2;color:#26384d;
+  font:600 19px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;
+  box-shadow:0 2px 7px rgba(23,47,80,.10)
+}
+.parent-logout svg{
+  display:block;width:32px;height:32px;fill:currentColor;stroke:none
+}
 .parent-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .parent-summary-card{
   min-width:0;min-height:180px;padding:17px 18px;
@@ -64,16 +81,28 @@
 @media(max-width:620px){
   .parent-dashboard{width:calc(100% - 22px);margin:12px auto;padding:14px;border-radius:19px}
   .parent-dashboard-logo{width:164px}
-  .parent-logout{padding:6px 10px;font-size:13px}
-  .parent-dashboard-welcome{margin:15px 0}
-  .parent-dashboard-welcome h1{font-size:24px}
-  .parent-dashboard-welcome p{font-size:14px}
+  .parent-dashboard-welcome{align-items:center;gap:10px;margin:15px 0 20px}
+  .parent-dashboard-welcome h1{font-size:21px}
+  .parent-dashboard-welcome p{font-size:13px}
+  .parent-logout{
+    min-width:105px;min-height:50px;padding:9px 12px;gap:7px;
+    font-size:15px;border-radius:12px
+  }
+  .parent-logout svg{width:25px;height:25px}
   .parent-summary-grid{gap:10px}
   .parent-summary-card{min-height:170px;padding:14px 13px;border-radius:15px}
   .parent-summary-label{font-size:12px;margin-bottom:12px}
   .parent-summary-value{font-size:20px}
   .parent-summary-detail{font-size:12px}
   .parent-summary-action{font-size:12px}
+}
+@media(max-width:390px){
+  .parent-dashboard-welcome h1{font-size:18px}
+  .parent-dashboard-welcome p{font-size:12px}
+  .parent-logout{
+    min-width:90px;min-height:46px;padding:8px 9px;gap:5px;font-size:13px
+  }
+  .parent-logout svg{width:22px;height:22px}
 }
 @media(max-width:360px){
   .parent-summary-grid{grid-template-columns:1fr}
@@ -88,6 +117,16 @@
          src="logo transparan.png"
          alt="Suryantara Education">
 
+
+  </div>
+
+  <!-- SAPAAN -->
+  <section class="parent-dashboard-welcome">
+    <div class="parent-dashboard-welcome-info">
+      <h1>Selamat Datang, Ayah/Bunda!</h1>
+      <p>Mari pantau perkembangan belajar putra-putri Anda.</p>
+    </div>
+
     <!-- ID logoutBtn dipertahankan agar dapat memakai event logout portal lama -->
     <button type="button" id="logoutBtn" class="parent-logout">
       <span>Keluar</span>
@@ -98,12 +137,6 @@
         <path d="M 80.241 38.894 H 47.536 c -1.104 0 -2 -0.896 -2 -2 s 0.896 -2 2 -2 h 32.705 c 1.104 0 2 0.896 2 2 S 81.346 38.894 80.241 38.894 z"/>
       </svg>
     </button>
-  </div>
-
-  <!-- SAPAAN -->
-  <section class="parent-dashboard-welcome">
-    <h1>Selamat Datang, Ayah/Bunda!</h1>
-    <p>Mari pantau perkembangan belajar putra-putri Anda.</p>
   </section>
 
   <!-- EMPAT KARTU -->
