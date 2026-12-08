@@ -1,0 +1,174 @@
+<!-- =========================================================
+     HEADER + SAPAAN + 4 KARTU RINGKASAN PORTAL ORANG TUA
+     Letakkan setelah <body class="parent-portal-page">
+     Logo PNG harus berada satu folder dengan file HTML.
+     ========================================================= -->
+
+<style>
+:root{
+  --se-navy:#172f50;
+  --se-gold:#b9953e;
+  --se-muted:#84909e;
+  --se-panel:#f2f5fa;
+  --se-white:#fff;
+}
+.parent-dashboard{
+  width:min(1140px,calc(100% - 40px));
+  margin:22px auto;
+  padding:18px;
+  border-radius:22px;
+  background:var(--se-panel);
+  color:var(--se-navy);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+.parent-dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.parent-dashboard-logo{display:block;width:190px;height:auto;max-width:70%;object-fit:contain}
+.parent-logout{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border:0;border-radius:20px;
+  background:#e8ecf2;color:#26384d;
+  font:500 14px Inter,"Segoe UI",Arial,sans-serif;
+  cursor:pointer;
+}
+.parent-logout svg{width:17px;height:17px;display:block}
+.parent-logout svg path,
+.parent-logout svg polyline,
+.parent-logout svg line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.parent-dashboard-welcome{margin:15px 0 17px}
+.parent-dashboard-welcome h1{margin:0 0 7px;font-size:clamp(25px,3vw,32px);line-height:1.25;font-weight:600;letter-spacing:-.45px;color:var(--se-navy)}
+.parent-dashboard-welcome p{margin:0;color:var(--se-muted);font-size:16px;line-height:1.5}
+.parent-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.parent-summary-card{
+  min-width:0;min-height:180px;padding:17px 18px;
+  border:1px solid #fff;border-radius:17px;background:var(--se-white);
+  display:flex;flex-direction:column;align-items:flex-start;
+}
+.parent-summary-icon{width:25px;height:25px;margin-bottom:10px;color:var(--se-gold)}
+.parent-summary-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.parent-summary-label{margin:0 0 15px;color:var(--se-navy);font-size:15px;font-weight:500;text-transform:uppercase}
+.parent-summary-value{margin:0 0 9px;color:var(--se-navy);font-size:24px;line-height:1.25;font-weight:500}
+.parent-summary-detail{margin:0;color:var(--se-muted);font-size:14px;line-height:1.45}
+.parent-summary-status{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:20px;background:#fce9df;color:#9a4b25;font-size:12px}
+.parent-summary-action{
+  display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding-top:12px;
+  color:var(--se-navy);font-size:14px;font-weight:500;text-decoration:none;
+}
+.parent-summary-action:hover{text-decoration:underline}
+.parent-summary-action--gold{
+  width:100%;justify-content:center;margin-top:auto;padding:12px 14px;
+  border-radius:11px;background:#f2b900;color:#172f50;text-decoration:none;
+}
+.parent-summary-action--gold:hover{background:#e4ae00;text-decoration:none}
+.parent-quota-line{width:100%;height:8px;margin-top:10px;overflow:hidden;border-radius:20px;background:#e7ebf1}
+.parent-quota-line-fill{height:100%;width:0;border-radius:20px;background:var(--se-gold);transition:width .25s ease}
+@media(max-width:620px){
+  .parent-dashboard{width:calc(100% - 22px);margin:12px auto;padding:14px;border-radius:19px}
+  .parent-dashboard-logo{width:164px}
+  .parent-logout{padding:6px 10px;font-size:13px}
+  .parent-dashboard-welcome{margin:15px 0}
+  .parent-dashboard-welcome h1{font-size:24px}
+  .parent-dashboard-welcome p{font-size:14px}
+  .parent-summary-grid{gap:10px}
+  .parent-summary-card{min-height:170px;padding:14px 13px;border-radius:15px}
+  .parent-summary-label{font-size:12px;margin-bottom:12px}
+  .parent-summary-value{font-size:20px}
+  .parent-summary-detail{font-size:12px}
+  .parent-summary-action{font-size:12px}
+}
+@media(max-width:360px){
+  .parent-summary-grid{grid-template-columns:1fr}
+  .parent-summary-card{min-height:145px}
+}
+</style>
+
+<main class="parent-dashboard">
+  <!-- HEADER -->
+  <div class="parent-dashboard-header">
+    <img class="parent-dashboard-logo"
+         src="suryantara-header-lockup.png"
+         alt="Suryantara Education">
+
+    <!-- ID logoutBtn dipertahankan agar dapat memakai event logout portal lama -->
+    <button type="button" id="logoutBtn" class="parent-logout">
+      <span>Keluar</span>
+      <!-- SVG ikon Keluar persis dari kode yang dikirim -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" aria-hidden="true">
+        <path d="M 69.313 54.442 c -0.397 0 -0.798 -0.118 -1.147 -0.363 c -0.904 -0.636 -1.122 -1.883 -0.487 -2.786 l 10.118 -14.399 L 67.679 22.495 c -0.635 -0.904 -0.417 -2.151 0.487 -2.786 c 0.904 -0.637 2.151 -0.417 2.786 0.486 l 10.926 15.549 c 0.484 0.69 0.484 1.61 0 2.3 L 70.952 53.592 C 70.563 54.146 69.943 54.442 69.313 54.442 z"/>
+        <path d="M 57.693 30.092 c 1.104 0 2 -0.896 2 -2 V 2 c 0 -1.104 -0.896 -2 -2 -2 H 9.759 C 9.746 0 9.735 0.003 9.722 0.004 C 9.685 0.004 9.648 0.012 9.611 0.015 c -0.122 0.009 -0.24 0.027 -0.354 0.057 C 9.211 0.083 9.168 0.098 9.124 0.113 C 9.011 0.151 8.903 0.198 8.8 0.255 C 8.775 0.269 8.747 0.274 8.723 0.289 c -0.012 0.007 -0.02 0.018 -0.031 0.025 c -0.13 0.083 -0.252 0.177 -0.36 0.287 C 8.313 0.62 8.299 0.643 8.281 0.662 C 8.196 0.757 8.12 0.859 8.053 0.969 C 8.029 1.009 8.008 1.05 7.987 1.091 C 7.935 1.192 7.893 1.297 7.858 1.407 C 7.845 1.449 7.83 1.489 7.82 1.532 C 7.783 1.683 7.759 1.838 7.759 2 v 69.787 c 0 0.17 0.028 0.333 0.068 0.49 c 0.011 0.043 0.025 0.083 0.039 0.124 c 0.04 0.123 0.091 0.239 0.152 0.35 c 0.019 0.033 0.034 0.068 0.054 0.1 c 0.086 0.135 0.185 0.26 0.3 0.371 c 0.022 0.021 0.047 0.037 0.07 0.058 c 0.102 0.09 0.214 0.169 0.333 0.237 c 0.021 0.012 0.037 0.03 0.058 0.042 l 31.016 16.213 C 40.139 89.925 40.457 90 40.775 90 c 0.359 0 0.718 -0.097 1.036 -0.289 c 0.598 -0.362 0.964 -1.012 0.964 -1.711 V 73.787 h 14.918 c 1.104 0 2 -0.896 2 -2 V 45 c 0 -1.104 -0.896 -2 -2 -2 s -2 0.896 -2 2 v 24.787 H 42.775 V 18.213 c 0 -0.745 -0.414 -1.428 -1.074 -1.772 L 17.902 4 h 37.791 v 24.092 C 55.693 29.196 56.589 30.092 57.693 30.092 z"/>
+        <path d="M 80.241 38.894 H 47.536 c -1.104 0 -2 -0.896 -2 -2 s 0.896 -2 2 -2 h 32.705 c 1.104 0 2 0.896 2 2 S 81.346 38.894 80.241 38.894 z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- SAPAAN -->
+  <section class="parent-dashboard-welcome">
+    <h1>Selamat Datang, Ayah/Bunda!</h1>
+    <p>Mari pantau perkembangan belajar putra-putri Anda.</p>
+  </section>
+
+  <!-- EMPAT KARTU -->
+  <section class="parent-summary-grid" aria-label="Ringkasan portal orang tua">
+
+    <!-- KARTU 1: SESI BERIKUTNYA -->
+    <article class="parent-summary-card">
+      <div class="parent-summary-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+      </div>
+      <p class="parent-summary-label">Sesi Berikutnya</p>
+      <!-- Gunakan ID ini untuk menggantikan elemen nextSession lama -->
+      <p class="parent-summary-value" id="nextSession">Memuat jadwal...</p>
+      <p class="parent-summary-detail" id="nextSessionDetail">Jadwal berikutnya akan tampil di sini.</p>
+      <span class="parent-summary-status" id="nextSessionStatus">Memuat status...</span>
+      <a class="parent-summary-action" id="meetButton" href="#" target="_blank" rel="noopener" style="display:none">Mulai Belajar</a>
+    </article>
+
+    <!-- KARTU 2: KEGIATAN TERAKHIR -->
+    <article class="parent-summary-card">
+      <div class="parent-summary-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 20V5.5A2.5 2.5 0 0 1 5.5 3H20v17z"/><path d="M3 17h17M7 7h9M7 11h6"/></svg>
+      </div>
+      <p class="parent-summary-label">Kegiatan Terakhir</p>
+      <p class="parent-summary-value" id="latestActivityScore">—</p>
+      <p class="parent-summary-detail" id="latestActivityName">Belum ada kegiatan yang tercatat.</p>
+      <a class="parent-summary-action parent-summary-action--gold" href="#jadwal">Detail Kegiatan</a>
+    </article>
+
+    <!-- KARTU 3: KUOTA BELAJAR -->
+    <article class="parent-summary-card">
+      <div class="parent-summary-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 15h2M6 6V4a1 1 0 0 1 1-1h12"/></svg>
+      </div>
+      <p class="parent-summary-label">Kuota Belajar</p>
+      <p class="parent-summary-value" id="familyBalanceValue">Memuat kuota...</p>
+      <p class="parent-summary-detail"><span id="familyQuotaPercent">—</span> · <span id="familyBalanceAmount">Saldo: —</span></p>
+      <div class="parent-quota-line" id="familyQuotaProgressTrack" role="progressbar" aria-label="Sisa kuota belajar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="parent-quota-line-fill" id="familyQuotaProgressBar"></div>
+      </div>
+      <a class="parent-summary-action" href="#keuangan">Detail Keuangan →</a>
+      <span id="familyBalanceNote" hidden></span>
+    </article>
+
+    <!-- KARTU 4: RIWAYAT BELAJAR -->
+    <article class="parent-summary-card">
+      <div class="parent-summary-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 6h8M8 10h8"/></svg>
+      </div>
+      <p class="parent-summary-label">Riwayat Belajar</p>
+      <p class="parent-summary-value" id="latestHistoryScore">—</p>
+      <p class="parent-summary-detail" id="latestHistoryName">Lihat kegiatan belajar yang telah dilaksanakan.</p>
+      <a class="parent-summary-action" href="#jadwal">Detail Riwayat →</a>
+    </article>
+
+  </section>
+</main>
+
+<!--
+INTEGRASI:
+1. Pindahkan isi section ini ke halaman portal yang sebenarnya.
+2. Hapus blok header lama, .next-session-card lama, dan .family-balance-card lama
+   agar ID tidak muncul dua kali.
+3. Pertahankan blok finance-panel, kalender, dan JavaScript lama.
+4. Tombol Keluar memakai ID logoutBtn agar listener logout lama tetap bekerja.
+5. Kartu kegiatan/riwayat memiliki ID baru; sambungkan nilainya ke data histories
+   yang sudah diterima portal. Tidak ada data palsu yang ditampilkan.
+-->
