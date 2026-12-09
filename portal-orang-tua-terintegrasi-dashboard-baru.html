@@ -1,4 +1,3 @@
-/* TAMPILAN PORTAL ORANG TUA LAMA*/
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="SE-BULAT.png">
+<link rel="icon" type="image/png" href="logo transparan.png">
 <style>
 .parent-portal-page{background:var(--light)}
 .portal-hero{padding:55px 0 35px;background:var(--cream)}
@@ -1006,6 +1005,60 @@
 .parent-summary-action--gold:hover{background:#e4ae00;text-decoration:none}
 .parent-quota-line{width:100%;height:8px;margin-top:10px;overflow:hidden;border-radius:20px;background:#e7ebf1}
 .parent-quota-line-fill{height:100%;width:0;border-radius:20px;background:var(--se-gold);transition:width .25s ease}
+/* Tombol sesi berikutnya */
+.parent-summary-card .meet-button {
+    display: inline-flex;
+    width: 100%;
+    min-height: 52px;
+    margin-top: auto;
+    padding: 13px 16px;
+
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    background: #F2BD4B;
+    color: #102542;
+
+    border: 2px solid #E2AA26;
+    border-radius: 12px;
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+
+    box-shadow: 0 3px 8px rgba(16, 37, 66, 0.13);
+    transition: all 0.2s ease;
+}
+
+.parent-summary-card .meet-button svg {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+}
+
+.parent-summary-card .meet-button span {
+    white-space: nowrap;
+}
+
+.parent-summary-card .meet-button:hover {
+    background: #E4AE00;
+    border-color: #D39B00;
+    box-shadow: 0 5px 12px rgba(16, 37, 66, 0.18);
+    transform: translateY(-2px);
+}
+
+.parent-summary-card .meet-button[aria-disabled="true"] {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+ 
 @media(max-width:620px){
   .parent-dashboard{width:calc(100% - 22px);margin:12px auto;padding:14px;border-radius:19px}
   .parent-dashboard-logo{width:164px}
@@ -1023,6 +1076,12 @@
   .parent-summary-value{font-size:29px}
   .parent-summary-detail{font-size:17px}
   .parent-summary-action{font-size:17px}
+  .parent-summary-card .meet-button {
+        min-height: 46px;
+        padding: 11px 10px;
+        font-size: 15px;
+        gap: 7px;
+    }
 }
 @media(max-width:390px){
   .parent-dashboard-welcome h1{font-size:23px}
@@ -1080,7 +1139,7 @@
       <p class="parent-summary-value" id="nextSession">Memuat jadwal...</p>
       <p class="parent-summary-detail" id="nextSessionDetail">Jadwal berikutnya akan tampil di sini.</p>
       <span class="parent-summary-status" id="nextSessionStatus">Memuat status...</span>
-      <a class="parent-summary-action" id="meetButton" href="#" target="_blank" rel="noopener" style="display:none">Mulai Belajar</a>
+      <a class="parent-summary-action meet-button" id="meetButton"    href="#" target="_blank" rel="noopener" style="display:none">    Mulai Belajar </a>
     </article>
 
     <!-- KARTU 2: KEGIATAN TERAKHIR -->
@@ -2250,13 +2309,43 @@ function setMeetButton({
     else if(diff > 1) dayText = dayOrder[(todayIndex + diff) % 7];
 
     const startText = next.start || next.jamMulai || next.jam_mulai || "";
-    const endText = next.end || next.jamSelesai || next.jam_selesai || "";
-    nextEl.textContent = `${dayText} • ${timeText(startText, endText)}`;
-    detailEl.textContent = `${next.program || next.subject || next.mataPelajaran || "Program les"}${
-        (next.tutor || next.namaTutor || next.nama_tutor)
-            ? " • Tutor: " + (next.tutor || next.namaTutor || next.nama_tutor)
-            : ""
-    }`;
+const endText = next.end || next.jamSelesai || next.jam_selesai || "";
+
+// Cari nama siswa berdasarkan ID siswa pada jadwal.
+const studentId = next.idSiswa || next.id_siswa || auth.idSiswa;
+
+const student = students.find(s =>
+    normalizeId(s.idSiswa || s.id || s.studentId) === normalizeId(studentId)
+);
+
+// Ambil nama siswa.
+const namaSiswa =
+    next.namaSiswa ||
+    next.nama_siswa ||
+    next.studentName ||
+    (student && (student.name || student.namaSiswa || student.nama_siswa)) ||
+    auth.namaSiswa ||
+    auth.studentName ||
+    "Nama siswa tidak tersedia";
+
+// Tampilkan hari dan waktu.
+nextEl.textContent = `${dayText} • ${timeText(startText, endText)}`;
+
+// Tampilkan nama siswa, program, dan tentor.
+const namaProgram =
+    next.program ||
+    next.subject ||
+    next.mataPelajaran ||
+    "Program les";
+
+const namaTutor =
+    next.tutor ||
+    next.namaTutor ||
+    next.nama_tutor;
+
+detailEl.textContent =
+    `Siswa: ${namaSiswa} • ${namaProgram}` +
+    (namaTutor ? ` • Tutor: ${namaTutor}` : "");
 
     const link = firstValue(next, [
         "meetLink", "linkGoogleMeet", "link_google_meet", "meetUrl",
