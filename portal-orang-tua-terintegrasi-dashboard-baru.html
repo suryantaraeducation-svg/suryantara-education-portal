@@ -1862,8 +1862,7 @@ dan dicatat oleh tutor.
 
             <!-- CATATAN UMUM TENTOR -->
             <section class="activity-general-note">
-                <div class="activity-note-icon">✦</div>
-                <div>
+              <div>
                     <h3>Catatan Tentor</h3>
                     <p id="activityGeneralNote">
                         Belum ada catatan dari tentor.
@@ -2402,105 +2401,203 @@ function renderRecentHistorySummary(){
 
 const activityModal = document.getElementById("activityDetailModal");
 
+
 function openLatestActivity() {
     const modal = document.getElementById("activityDetailModal");
 
     if (!modal) {
         console.error("Elemen activityDetailModal tidak ditemukan.");
-        alert("Pop-up detail kegiatan belum terpasang pada HTML.");
         return;
     }
 
-    // Buka pop-up terlebih dahulu.
     modal.classList.add("show");
     document.body.style.overflow = "hidden";
 
-    try {
-        if (!Array.isArray(histories) || histories.length === 0) {
-            // ==========================================
-// MENGISI DETAIL KEGIATAN DARI DATA RIWAYAT
-// ==========================================
-
-document.getElementById("activityStudent").textContent =
-    h.student || "—";
-
-document.getElementById("activitySubject").textContent =
-    h.subject || h.mataPelajaran || "—";
-
-document.getElementById("activityTutor").textContent =
-    h.tutor || "—";
-
-document.getElementById("activityDate").textContent =
-    h.date || "—";
-
-document.getElementById("activityDuration").textContent =
-    h.duration || "—";
-
-document.getElementById("activityTopic").textContent =
-    h.topic || "—";
-
-document.getElementById("activityDescription").textContent =
-    h.activities || "Belum ada aktivitas pembelajaran.";
-
-// Catatan umum tentor
-document.getElementById("activityGeneralNote").textContent =
-    h.tutorNote || "Belum ada catatan dari tentor.";
-            return;
+    const setText = (id, value, fallback = "—") => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent =
+                value !== undefined && value !== null && String(value).trim() !== ""
+                    ? String(value)
+                    : fallback;
         }
+    };
 
+    // Jika belum ada riwayat belajar
+    if (!Array.isArray(histories) || histories.length === 0) {
+        setText("activityStudent", "—");
+        setText("activitySubject", "—");
+        setText("activityTutor", "—");
+        setText("activityDate", "—");
+        setText("activityDuration", "—");
+        setText("activityTopic", "—");
+        setText("activityDescription", "Belum ada kegiatan belajar.");
+        setText("activityGeneralNote", "Belum ada catatan dari tentor.");
+
+        setText("activityFinalScore", "—");
+        setText("activityScoreLabel", "Belum dinilai");
+
+        const body = document.getElementById("activityAssessmentBody");
+        if (body) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="3">Belum ada data penilaian.</td>
+                </tr>
+            `;
+        }
+        return;
+    }
+
+    try {
+        // Ambil riwayat belajar terbaru
         const records = histories.slice();
 
-        records.sort((a, b) => {
-            const dateA = firstValue(a, [
-                "date", "tanggal", "tanggalBelajar", "tanggal_belajar"
-            ], "");
-
-            const dateB = firstValue(b, [
-                "date", "tanggal", "tanggalBelajar", "tanggal_belajar"
-            ], "");
-
-            return new Date(dateB).getTime() - new Date(dateA).getTime();
-        });
+        records.sort((a, b) =>
+            new Date(b.date || "").getTime() -
+            new Date(a.date || "").getTime()
+        );
 
         const h = records[0];
 
-        const get = (keys, fallback = "—") =>
-            firstValue(h, keys, fallback);
+        // =====================================
+        // A. INFORMASI PEMBELAJARAN
+        // =====================================
 
-        document.getElementById("activityStudent").textContent =
-            get(["student", "namaSiswa", "nama_siswa"]);
+        setText("activityStudent", h.student);
+        setText(
+            "activitySubject",
+            h.program || h.subject || h.mataPelajaran || h.mata_pelajaran
+        );
+        setText("activityTutor", h.tutor);
+        setText("activityDate", h.date);
+        setText("activityDuration", h.duration);
+        setText("activityTopic", h.topic);
 
-        document.getElementById("activitySubject").textContent =
-            get(["program", "subject", "mataPelajaran", "mata_pelajaran"]);
+        setText(
+            "activityDescription",
+            h.activities,
+            "Belum ada aktivitas pembelajaran."
+        );
 
-        document.getElementById("activityTutor").textContent =
-            get(["tutor", "namaTutor", "nama_tutor"]);
+        setText(
+            "activityGeneralNote",
+            h.tutorNote,
+            "Belum ada catatan dari tentor."
+        );
 
-        document.getElementById("activityDate").textContent =
-            get(["date", "tanggal", "tanggalBelajar", "tanggal_belajar"]);
+        // =====================================
+        // B. TUJUH INDIKATOR PENILAIAN
+        // =====================================
 
-        document.getElementById("activityDuration").textContent =
-            get(["duration", "durasi", "durasiBelajar", "durasi_belajar"]);
+        const assessmentBody =
+            document.getElementById("activityAssessmentBody");
 
-        document.getElementById("activityTopic").textContent =
-            get(["topic", "topik", "topikBelajar", "topik_belajar"]);
+        const finalScore =
+            document.getElementById("activityFinalScore");
 
-        document.getElementById("activityDescription").textContent =
-            get(["activity", "activities", "aktivitas", "kegiatan"]);
+        const scoreLabel =
+            document.getElementById("activityScoreLabel");
 
-        document.getElementById("activityGeneralNote").textContent =
-            get([
-                "tutorNote",
-                "note",
-                "catatan",
-                "catatanTutor",
-                "catatan_tutor"
-            ], "Belum ada catatan dari tentor.");
+        const assessments = Array.isArray(h.assessments)
+            ? h.assessments
+            : [];
+
+        const weights = {
+            "Pemahaman konsep": 3,
+            "Penerapan konsep": 4,
+            "Strategi penyelesaian": 5,
+            "Proses penyelesaian": 5,
+            "Kemandirian penyelesaian": 5,
+            "Ketepatan hasil": 3,
+            "Keaktifan belajar": 2
+        };
+
+        if (!assessments.length) {
+            if (assessmentBody) {
+                assessmentBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" style="text-align:center;padding:18px;">
+                            Penilaian pembelajaran belum diberikan oleh tentor.
+                        </td>
+                    </tr>
+                `;
+            }
+
+            setText("activityFinalScore", "—");
+            setText("activityScoreLabel", "Belum dinilai");
+
+        } else {
+            let totalNilaiBobot = 0;
+            let totalBobot = 0;
+
+            const rows = assessments.map(a => {
+                const nama =
+                    a.indicator || a.nama || a.key || "Indikator";
+
+                const nilai = Number(a.score);
+
+                const catatan = a.note || "—";
+
+                const bobot =
+                    Number(a.weight || a.bobot) ||
+                    weights[nama] ||
+                    0;
+
+                const nilaiValid =
+                    a.score !== null &&
+                    a.score !== undefined &&
+                    String(a.score).trim() !== "" &&
+                    Number.isFinite(nilai);
+
+                if (nilaiValid && bobot > 0) {
+                    totalNilaiBobot += nilai * bobot;
+                    totalBobot += bobot;
+                }
+
+                return `
+                    <tr>
+                        <td>${escapeSatisfactionText(nama)}</td>
+                        <td style="text-align:center;">
+                            ${nilaiValid ? nilai.toString() : "—"}
+                        </td>
+                        <td>${escapeSatisfactionText(catatan)}</td>
+                    </tr>
+                `;
+            });
+
+            if (assessmentBody) {
+                assessmentBody.innerHTML = rows.join("");
+            }
+
+            // Gunakan nilai rata-rata dari server jika tersedia.
+            // Jika tidak tersedia, hitung dari nilai dan bobot.
+            let average = null;
+
+            if (
+                h.assessmentAverage !== null &&
+                h.assessmentAverage !== undefined &&
+                h.assessmentAverage !== "" &&
+                Number.isFinite(Number(h.assessmentAverage))
+            ) {
+                average = Number(h.assessmentAverage);
+            } else if (totalBobot > 0) {
+                average = totalNilaiBobot / totalBobot;
+            }
+
+            if (average !== null) {
+                setText("activityFinalScore", average.toFixed(2) + " / 10");
+                setText("activityScoreLabel", "Sudah dinilai");
+            } else {
+                setText("activityFinalScore", "—");
+                setText("activityScoreLabel", "Nilai belum lengkap");
+            }
+        }
 
     } catch (error) {
         console.error("Kesalahan mengisi detail kegiatan:", error);
     }
 }
+
 
 function closeActivityModal() {
     activityModal.classList.remove("show");
