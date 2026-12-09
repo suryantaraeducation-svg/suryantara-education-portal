@@ -923,7 +923,38 @@
 .finance-modal-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
 .finance-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:9px;background:#f1f3f6;color:var(--navy);font-size:27px;line-height:1;cursor:pointer}
 @media(max-width:600px){.finance-dialog{padding:17px}.finance-modal-heading h2{font-size:18px}.family-balance-card{padding:20px;gap:12px}.family-balance-icon{flex-basis:44px;width:44px;height:44px;font-size:21px}.family-balance-footer{flex-direction:column;align-items:flex-start}.finance-panel{padding:17px}.finance-panel-heading{align-items:flex-start;flex-direction:column}.finance-actions{width:100%}.finance-btn{flex:1}}
+/* PERBAIKAN POSISI POP-UP DETAIL KEGIATAN */
+#activityDetailModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
 
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    width: 100vw;
+    height: 100vh;
+    padding: 18px;
+
+    background: rgba(10, 27, 48, 0.68);
+    backdrop-filter: blur(4px);
+    box-sizing: border-box;
+}
+
+#activityDetailModal.show {
+    display: flex !important;
+}
+
+#activityDetailModal .activity-dialog {
+    position: relative;
+    z-index: 1000000;
+
+    width: min(850px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    margin: auto;
+}
 </style>
 </head>
 <body class="parent-portal-page">
