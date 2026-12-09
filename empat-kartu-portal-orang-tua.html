@@ -36,11 +36,11 @@
 }
 .parent-dashboard-welcome-info{flex:1;min-width:0}
 .parent-dashboard-welcome h1{
-  margin:0 0 7px;font-size:clamp(25px,3vw,32px);line-height:1.25;
+  margin:0 0 7px;font-size:clamp(34px,3.8vw,42px);line-height:1.25;
   font-weight:600;letter-spacing:-.45px;color:var(--se-navy)
 }
 .parent-dashboard-welcome p{
-  margin:0;color:var(--se-muted);font-size:16px;line-height:1.5
+  margin:0;color:var(--se-muted);font-size:22px;line-height:1.5
 }
 
 /* Tombol Keluar diperbesar sekitar 3x */
@@ -48,7 +48,7 @@
   display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
   gap:12px;min-width:150px;min-height:60px;padding:14px 20px;
   border:0;border-radius:15px;background:#e8ecf2;color:#26384d;
-  font:600 19px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;
+  font:600 26px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;
   box-shadow:0 2px 7px rgba(23,47,80,.10)
 }
 .parent-logout svg{
@@ -56,19 +56,19 @@
 }
 .parent-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .parent-summary-card{
-  min-width:0;min-height:180px;padding:17px 18px;
+  min-width:0;min-height:220px;padding:22px 22px;
   border:1px solid #fff;border-radius:17px;background:var(--se-white);
   display:flex;flex-direction:column;align-items:flex-start;
 }
 .parent-summary-icon{width:25px;height:25px;margin-bottom:10px;color:var(--se-gold)}
 .parent-summary-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.parent-summary-label{margin:0 0 15px;color:var(--se-navy);font-size:15px;font-weight:500;text-transform:uppercase}
-.parent-summary-value{margin:0 0 9px;color:var(--se-navy);font-size:24px;line-height:1.25;font-weight:500}
-.parent-summary-detail{margin:0;color:var(--se-muted);font-size:14px;line-height:1.45}
+.parent-summary-label{margin:0 0 15px;color:var(--se-navy);font-size:22px;font-weight:600;text-transform:uppercase}
+.parent-summary-value{margin:0 0 9px;color:var(--se-navy);font-size:34px;line-height:1.25;font-weight:600}
+.parent-summary-detail{margin:0;color:var(--se-muted);font-size:20px;line-height:1.5}
 .parent-summary-status{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:20px;background:#fce9df;color:#9a4b25;font-size:12px}
 .parent-summary-action{
   display:inline-flex;align-items:center;gap:5px;margin-top:auto;padding-top:12px;
-  color:var(--se-navy);font-size:14px;font-weight:500;text-decoration:none;
+  color:var(--se-navy);font-size:20px;font-weight:600;text-decoration:none;
 }
 .parent-summary-action:hover{text-decoration:underline}
 .parent-summary-action--gold{
@@ -82,31 +82,31 @@
   .parent-dashboard{width:calc(100% - 22px);margin:12px auto;padding:14px;border-radius:19px}
   .parent-dashboard-logo{width:164px}
   .parent-dashboard-welcome{align-items:center;gap:10px;margin:15px 0 20px}
-  .parent-dashboard-welcome h1{font-size:21px}
-  .parent-dashboard-welcome p{font-size:13px}
+  .parent-dashboard-welcome h1{font-size:28px}
+  .parent-dashboard-welcome p{font-size:18px}
   .parent-logout{
     min-width:105px;min-height:50px;padding:9px 12px;gap:7px;
-    font-size:15px;border-radius:12px
+    font-size:20px;border-radius:12px
   }
   .parent-logout svg{width:25px;height:25px}
   .parent-summary-grid{gap:10px}
-  .parent-summary-card{min-height:170px;padding:14px 13px;border-radius:15px}
-  .parent-summary-label{font-size:12px;margin-bottom:12px}
-  .parent-summary-value{font-size:20px}
-  .parent-summary-detail{font-size:12px}
-  .parent-summary-action{font-size:12px}
+  .parent-summary-card{min-height:205px;padding:18px 16px;border-radius:15px}
+  .parent-summary-label{font-size:17px;margin-bottom:14px}
+  .parent-summary-value{font-size:29px}
+  .parent-summary-detail{font-size:17px}
+  .parent-summary-action{font-size:17px}
 }
 @media(max-width:390px){
-  .parent-dashboard-welcome h1{font-size:18px}
-  .parent-dashboard-welcome p{font-size:12px}
+  .parent-dashboard-welcome h1{font-size:23px}
+  .parent-dashboard-welcome p{font-size:16px}
   .parent-logout{
-    min-width:90px;min-height:46px;padding:8px 9px;gap:5px;font-size:13px
+    min-width:90px;min-height:46px;padding:8px 9px;gap:5px;font-size:17px
   }
   .parent-logout svg{width:22px;height:22px}
 }
 @media(max-width:360px){
   .parent-summary-grid{grid-template-columns:1fr}
-  .parent-summary-card{min-height:145px}
+  .parent-summary-card{min-height:175px}
 }
 </style>
 
