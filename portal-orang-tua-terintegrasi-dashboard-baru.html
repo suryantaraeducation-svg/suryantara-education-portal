@@ -2262,31 +2262,6 @@ function closeActivityModal() {
     document.body.style.overflow = "";
 }
 
-document.addEventListener("click", function(event) {
-    const button = event.target.closest("#openLatestActivity");
-
-    if (button) {
-        openLatestActivity();
-    }
-});
-document.getElementById("closeActivityModal")
-    .addEventListener("click", closeActivityModal);
-
-document.getElementById("closeActivityModalBottom")
-    .addEventListener("click", closeActivityModal);
-
-activityModal.addEventListener("click", function(event) {
-    if (event.target === activityModal) {
-        closeActivityModal();
-    }
-});
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape" &&
-        activityModal.classList.contains("show")) {
-        closeActivityModal();
-    }
-});
 function renderNextSession(){
     const nextEl = document.getElementById("nextSession");
     const detailEl = document.getElementById("nextSessionDetail");
@@ -3591,7 +3566,73 @@ async function saveParentSatisfaction(fromModal){
 document.getElementById("satisfactionModalSubmit").addEventListener("click",()=>saveParentSatisfaction(true));
 document.getElementById("satisfactionSectionSave").addEventListener("click",()=>saveParentSatisfaction(false));
 document.getElementById("satisfactionModalLater").addEventListener("click",()=>{sessionStorage.setItem("suryantaraSatisfactionLater_"+(auth.sessionToken||""),"1");document.getElementById("satisfactionModal").classList.remove("show")});
+// ==========================================
+// EVENT POP-UP DETAIL KEGIATAN
+// ==========================================
 
+(function () {
+    const modal = document.getElementById("activityDetailModal");
+
+    if (!modal) {
+        console.error("Pop-up Detail Kegiatan tidak ditemukan.");
+        return;
+    }
+
+    // Membuka pop-up
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("#openLatestActivity");
+
+        if (!button) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        // Tampilkan pop-up secara langsung.
+        modal.style.display = "flex";
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+        // Isi data kegiatan.
+        if (typeof openLatestActivity === "function") {
+            openLatestActivity();
+        }
+
+    }, true);
+
+
+    // Menutup pop-up melalui tombol X dan tombol Tutup.
+    function closeModal() {
+        modal.classList.remove("show");
+        modal.style.display = "none";
+        document.body.style.overflow = "";
+    }
+
+    const closeTop = document.getElementById("closeActivityModal");
+    const closeBottom = document.getElementById("closeActivityModalBottom");
+
+    if (closeTop) {
+        closeTop.addEventListener("click", closeModal);
+    }
+
+    if (closeBottom) {
+        closeBottom.addEventListener("click", closeModal);
+    }
+
+    // Menutup ketika area luar pop-up diklik.
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Menutup dengan tombol ESC.
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modal.classList.contains("show")) {
+            closeModal();
+        }
+    });
+
+})();
 </script>
 </body>
 </html>
