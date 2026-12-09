@@ -1172,7 +1172,6 @@
     class="parent-summary-action parent-summary-action--gold"
     id="openLatestActivity">
     Detail Kegiatan
-    <span aria-hidden="true">↗</span>
     </button>
     </article>
 
@@ -2177,89 +2176,85 @@ function renderRecentHistorySummary(){
 const activityModal = document.getElementById("activityDetailModal");
 
 function openLatestActivity() {
+    const modal = document.getElementById("activityDetailModal");
 
-    if (!Array.isArray(histories) || !histories.length) {
-        alert("Belum ada riwayat kegiatan belajar.");
+    if (!modal) {
+        console.error("Elemen activityDetailModal tidak ditemukan.");
+        alert("Pop-up detail kegiatan belum terpasang pada HTML.");
         return;
     }
 
-    const records = histories.slice();
-
-    records.sort((a, b) => {
-        const da = new Date(firstValue(
-            a, ["date", "tanggal", "tanggalBelajar", "tanggal_belajar"], ""
-        )).getTime();
-
-        const db = new Date(firstValue(
-            b, ["date", "tanggal", "tanggalBelajar", "tanggal_belajar"], ""
-        )).getTime();
-
-        return (Number.isFinite(db) ? db : 0) -
-               (Number.isFinite(da) ? da : 0);
-    });
-
-    const h = records[0];
-
-    const get = (keys, fallback = "—") =>
-        firstValue(h, keys, fallback);
-
-    const student = students.find(s =>
-        normalizeId(s.id || s.idSiswa) ===
-        normalizeId(h.idSiswa)
-    );
-
-    document.getElementById("activityStudent").textContent =
-        get(["student", "namaSiswa", "nama_siswa"],
-            student?.name || auth.namaSiswa || "—");
-
-    document.getElementById("activitySubject").textContent =
-        get(["program", "subject", "mataPelajaran", "mata_pelajaran"]);
-
-    document.getElementById("activityTutor").textContent =
-        get(["tutor", "namaTutor", "nama_tutor"]);
-
-    document.getElementById("activityDate").textContent =
-        get(["date", "tanggal", "tanggalBelajar", "tanggal_belajar"]);
-
-    document.getElementById("activityDuration").textContent =
-        get(["duration", "durasi", "durasiBelajar", "durasi_belajar"]);
-
-    document.getElementById("activityTopic").textContent =
-        get(["topic", "topik", "topikBelajar", "topik_belajar"]);
-
-    document.getElementById("activityDescription").textContent =
-        get(["activity", "activities", "aktivitas", "kegiatan"],
-            "Belum ada aktivitas pembelajaran yang dicatat.");
-
-    // Catatan umum tentor tetap ditampilkan.
-    document.getElementById("activityGeneralNote").textContent =
-        get([
-            "tutorNote",
-            "note",
-            "catatan",
-            "catatanTutor",
-            "catatan_tutor"
-        ], "Belum ada catatan dari tentor.");
-
-    // Data indikator penilaian akan dihubungkan setelah
-    // endpoint Apps Script mengirimkan data Penilaian_Pembelajaran.
-    const assessmentBody =
-        document.getElementById("activityAssessmentBody");
-
-    assessmentBody.innerHTML = `
-        <tr>
-            <td colspan="3">
-                Data penilaian indikator belum tersedia dari server.
-            </td>
-        </tr>
-    `;
-
-    document.getElementById("activityFinalScore").textContent = "—";
-    document.getElementById("activityScoreLabel").textContent =
-        "Menunggu data penilaian";
-
-    activityModal.classList.add("show");
+    // Buka pop-up terlebih dahulu.
+    modal.classList.add("show");
     document.body.style.overflow = "hidden";
+
+    try {
+        if (!Array.isArray(histories) || histories.length === 0) {
+            document.getElementById("activityStudent").textContent = "—";
+            document.getElementById("activitySubject").textContent = "—";
+            document.getElementById("activityTutor").textContent = "—";
+            document.getElementById("activityDate").textContent = "—";
+            document.getElementById("activityDuration").textContent = "—";
+            document.getElementById("activityTopic").textContent = "—";
+            document.getElementById("activityDescription").textContent =
+                "Belum ada kegiatan belajar.";
+            document.getElementById("activityGeneralNote").textContent =
+                "Belum ada catatan tentor.";
+            return;
+        }
+
+        const records = histories.slice();
+
+        records.sort((a, b) => {
+            const dateA = firstValue(a, [
+                "date", "tanggal", "tanggalBelajar", "tanggal_belajar"
+            ], "");
+
+            const dateB = firstValue(b, [
+                "date", "tanggal", "tanggalBelajar", "tanggal_belajar"
+            ], "");
+
+            return new Date(dateB).getTime() - new Date(dateA).getTime();
+        });
+
+        const h = records[0];
+
+        const get = (keys, fallback = "—") =>
+            firstValue(h, keys, fallback);
+
+        document.getElementById("activityStudent").textContent =
+            get(["student", "namaSiswa", "nama_siswa"]);
+
+        document.getElementById("activitySubject").textContent =
+            get(["program", "subject", "mataPelajaran", "mata_pelajaran"]);
+
+        document.getElementById("activityTutor").textContent =
+            get(["tutor", "namaTutor", "nama_tutor"]);
+
+        document.getElementById("activityDate").textContent =
+            get(["date", "tanggal", "tanggalBelajar", "tanggal_belajar"]);
+
+        document.getElementById("activityDuration").textContent =
+            get(["duration", "durasi", "durasiBelajar", "durasi_belajar"]);
+
+        document.getElementById("activityTopic").textContent =
+            get(["topic", "topik", "topikBelajar", "topik_belajar"]);
+
+        document.getElementById("activityDescription").textContent =
+            get(["activity", "activities", "aktivitas", "kegiatan"]);
+
+        document.getElementById("activityGeneralNote").textContent =
+            get([
+                "tutorNote",
+                "note",
+                "catatan",
+                "catatanTutor",
+                "catatan_tutor"
+            ], "Belum ada catatan dari tentor.");
+
+    } catch (error) {
+        console.error("Kesalahan mengisi detail kegiatan:", error);
+    }
 }
 
 function closeActivityModal() {
@@ -2267,9 +2262,13 @@ function closeActivityModal() {
     document.body.style.overflow = "";
 }
 
-document.getElementById("openLatestActivity")
-    .addEventListener("click", openLatestActivity);
+document.addEventListener("click", function(event) {
+    const button = event.target.closest("#openLatestActivity");
 
+    if (button) {
+        openLatestActivity();
+    }
+});
 document.getElementById("closeActivityModal")
     .addEventListener("click", closeActivityModal);
 
