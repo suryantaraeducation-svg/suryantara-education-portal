@@ -955,6 +955,88 @@
     overflow-y: auto;
     margin: auto;
 }
+  /* =========================================
+   FINAL FIX - POPUP DETAIL KEGIATAN
+========================================= */
+
+#activityDetailModal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+
+    display: none;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100% !important;
+    height: 100% !important;
+    padding: 20px !important;
+
+    background: rgba(10, 27, 48, 0.72) !important;
+    backdrop-filter: blur(4px);
+
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+}
+
+#activityDetailModal.show {
+    display: flex !important;
+}
+
+#activityDetailModal .activity-dialog {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 850px !important;
+    max-width: 100% !important;
+    max-height: 90vh !important;
+
+    margin: auto !important;
+    padding: 0 !important;
+
+    overflow-y: auto !important;
+
+    background: #ffffff !important;
+    color: #24364b !important;
+
+    border: 1px solid #e5eaf0 !important;
+    border-radius: 20px !important;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25) !important;
+    box-sizing: border-box !important;
+}
+
+#activityDetailModal .activity-modal-header {
+    background: #172f50 !important;
+    color: #ffffff !important;
+    border-radius: 19px 19px 0 0;
+}
+
+#activityDetailModal .activity-modal-body {
+    background: #ffffff !important;
+}
+
+#activityDetailModal .activity-modal-footer {
+    background: #ffffff !important;
+    border-radius: 0 0 19px 19px;
+}
+
+#activityDetailModal .activity-close {
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    #activityDetailModal {
+        padding: 10px !important;
+    }
+
+    #activityDetailModal .activity-dialog {
+        width: 100% !important;
+        max-height: 94vh !important;
+        border-radius: 15px !important;
+    }
+}
 </style>
 </head>
 <body class="parent-portal-page">
