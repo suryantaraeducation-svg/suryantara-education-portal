@@ -1151,6 +1151,67 @@
         padding: 18px !important;
     }
 }
+
+/* HEADER POP-UP DETAIL KEGIATAN */
+#activityDetailModal .activity-modal-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    padding: 22px 28px !important;
+}
+
+#activityDetailModal .activity-modal-header h2 {
+    margin: 0 !important;
+    color: #ffffff !important;
+    font-size: 23px !important;
+    font-weight: 700 !important;
+}
+
+/* TOMBOL BAGIKAN */
+#activityDetailModal .activity-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #172f50;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+#activityDetailModal .activity-share-btn:hover {
+    background: #25466f;
+}
+
+#activityDetailModal .activity-share-btn span {
+    font-size: 19px;
+}
+
+@media(max-width:600px) {
+    #activityDetailModal .activity-modal-header {
+        padding: 20px !important;
+    }
+
+    #activityDetailModal .activity-modal-header h2 {
+        font-size: 19px !important;
+    }
+
+    #activityDetailModal .activity-modal-footer {
+        gap: 12px;
+        padding: 16px 20px !important;
+    }
+
+    #activityDetailModal .activity-share-btn {
+        flex-shrink: 0;
+    }
+}
 </style>
 </head>
 <body class="parent-portal-page">
@@ -1751,7 +1812,8 @@ dan dicatat oleh tutor.
 
   </div>
 </div>
-<!-- POP-UP DETAIL KEGIATAN BELAJAR -->
+
+  <!-- POP-UP DETAIL KEGIATAN BELAJAR -->
 <div class="activity-modal" id="activityDetailModal"
      role="dialog"
      aria-modal="true"
@@ -1759,12 +1821,9 @@ dan dicatat oleh tutor.
 
     <div class="activity-dialog">
 
+        <!-- HEADER -->
         <div class="activity-modal-header">
-            <div>
-                <span class="activity-eyebrow">SURYANTARA EDUCATION</span>
-                <h2 id="activityModalTitle">Detail Kegiatan Belajar</h2>
-                <p>Laporan perkembangan pembelajaran siswa</p>
-            </div>
+            <h2 id="activityModalTitle">Detail Kegiatan Belajar</h2>
 
             <button type="button"
                     class="activity-close"
@@ -1817,19 +1876,12 @@ dan dicatat oleh tutor.
             <section class="activity-info-section">
                 <h3>Aktivitas Pembelajaran</h3>
                 <div class="activity-description"
-                     id="activityDescription">
-                    —
-                </div>
+                     id="activityDescription">—</div>
             </section>
 
             <!-- PENILAIAN -->
             <section class="activity-info-section">
-                <div class="activity-section-heading">
-                    <div>
-                        <h3>Penilaian Pembelajaran</h3>
-                        <p>Evaluasi berdasarkan tujuh indikator kompetensi.</p>
-                    </div>
-                </div>
+                <h3>Penilaian Pembelajaran</h3>
 
                 <div class="activity-assessment-wrap">
                     <table class="activity-assessment-table">
@@ -1837,15 +1889,13 @@ dan dicatat oleh tutor.
                             <tr>
                                 <th>Indikator</th>
                                 <th>Nilai</th>
-                                <th>Catatan Tentor</th>
+                                <th>Kriteria</th>
                             </tr>
                         </thead>
 
                         <tbody id="activityAssessmentBody">
                             <tr>
-                                <td colspan="3">
-                                    Data penilaian belum tersedia.
-                                </td>
+                                <td colspan="3">Memuat penilaian...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1856,13 +1906,12 @@ dan dicatat oleh tutor.
                         <span>Nilai Akhir</span>
                         <strong id="activityFinalScore">—</strong>
                     </div>
-                    <span id="activityScoreLabel">Belum dinilai</span>
                 </div>
             </section>
 
-            <!-- CATATAN UMUM TENTOR -->
+            <!-- CATATAN TENTOR -->
             <section class="activity-general-note">
-              <div>
+                <div>
                     <h3>Catatan Tentor</h3>
                     <p id="activityGeneralNote">
                         Belum ada catatan dari tentor.
@@ -1872,11 +1921,15 @@ dan dicatat oleh tutor.
 
         </div>
 
+        <!-- FOOTER: BAGIKAN -->
         <div class="activity-modal-footer">
             <span>Belajar Hari Ini, Bersinar Esok Hari</span>
+
             <button type="button"
-                    id="closeActivityModalBottom">
-                Tutup
+                    id="shareActivityModal"
+                    class="activity-share-btn">
+                <span aria-hidden="true">↗</span>
+                Bagikan
             </button>
         </div>
 
@@ -2401,7 +2454,6 @@ function renderRecentHistorySummary(){
 
 const activityModal = document.getElementById("activityDetailModal");
 
-
 function openLatestActivity() {
     const modal = document.getElementById("activityDetailModal");
 
@@ -2415,41 +2467,57 @@ function openLatestActivity() {
 
     const setText = (id, value, fallback = "—") => {
         const el = document.getElementById(id);
+
         if (el) {
             el.textContent =
-                value !== undefined && value !== null && String(value).trim() !== ""
+                value !== undefined &&
+                value !== null &&
+                String(value).trim() !== ""
                     ? String(value)
                     : fallback;
         }
     };
 
-    // Jika belum ada riwayat belajar
+    // Tujuh indikator tetap ditampilkan meskipun belum dinilai.
+    const indicators = [
+        { name: "Pemahaman konsep", weight: 3 },
+        { name: "Penerapan konsep", weight: 4 },
+        { name: "Strategi penyelesaian", weight: 5 },
+        { name: "Proses penyelesaian", weight: 5 },
+        { name: "Kemandirian penyelesaian", weight: 5 },
+        { name: "Ketepatan hasil", weight: 3 },
+        { name: "Keaktifan belajar", weight: 2 }
+    ];
+
+    const assessmentBody =
+        document.getElementById("activityAssessmentBody");
+
+    // Ambil riwayat belajar terbaru.
     if (!Array.isArray(histories) || histories.length === 0) {
-        setText("activityStudent", "—");
-        setText("activitySubject", "—");
-        setText("activityTutor", "—");
-        setText("activityDate", "—");
-        setText("activityDuration", "—");
-        setText("activityTopic", "—");
+        setText("activityStudent");
+        setText("activitySubject");
+        setText("activityTutor");
+        setText("activityDate");
+        setText("activityDuration");
+        setText("activityTopic");
         setText("activityDescription", "Belum ada kegiatan belajar.");
         setText("activityGeneralNote", "Belum ada catatan dari tentor.");
+        setText("activityFinalScore");
 
-        setText("activityFinalScore", "—");
-        setText("activityScoreLabel", "Belum dinilai");
-
-        const body = document.getElementById("activityAssessmentBody");
-        if (body) {
-            body.innerHTML = `
+        if (assessmentBody) {
+            assessmentBody.innerHTML = indicators.map(item => `
                 <tr>
-                    <td colspan="3">Belum ada data penilaian.</td>
+                    <td>${escapeHTML(item.name)}</td>
+                    <td style="text-align:center;">—</td>
+                    <td>—</td>
                 </tr>
-            `;
+            `).join("");
         }
+
         return;
     }
 
     try {
-        // Ambil riwayat belajar terbaru
         const records = histories.slice();
 
         records.sort((a, b) =>
@@ -2459,10 +2527,7 @@ function openLatestActivity() {
 
         const h = records[0];
 
-        // =====================================
         // A. INFORMASI PEMBELAJARAN
-        // =====================================
-
         setText("activityStudent", h.student);
         setText(
             "activitySubject",
@@ -2485,113 +2550,103 @@ function openLatestActivity() {
             "Belum ada catatan dari tentor."
         );
 
-        // =====================================
-        // B. TUJUH INDIKATOR PENILAIAN
-        // =====================================
-
-        const assessmentBody =
-            document.getElementById("activityAssessmentBody");
-
-        const finalScore =
-            document.getElementById("activityFinalScore");
-
-        const scoreLabel =
-            document.getElementById("activityScoreLabel");
-
+        // B. DATA PENILAIAN
         const assessments = Array.isArray(h.assessments)
             ? h.assessments
             : [];
 
-        const weights = {
-            "Pemahaman konsep": 3,
-            "Penerapan konsep": 4,
-            "Strategi penyelesaian": 5,
-            "Proses penyelesaian": 5,
-            "Kemandirian penyelesaian": 5,
-            "Ketepatan hasil": 3,
-            "Keaktifan belajar": 2
-        };
+        let totalNilaiBobot = 0;
+        let totalBobot = 0;
 
-        if (!assessments.length) {
-            if (assessmentBody) {
-                assessmentBody.innerHTML = `
-                    <tr>
-                        <td colspan="3" style="text-align:center;padding:18px;">
-                            Penilaian pembelajaran belum diberikan oleh tentor.
-                        </td>
-                    </tr>
-                `;
-            }
+        const rows = indicators.map(indicator => {
 
-            setText("activityFinalScore", "—");
-            setText("activityScoreLabel", "Belum dinilai");
+            // Cocokkan nama indikator dari data server.
+            const assessment = assessments.find(a => {
+                const nama = String(
+                    a.indicator ||
+                    a.nama ||
+                    a.key ||
+                    a.name ||
+                    a.indikator ||
+                    ""
+                ).trim().toLowerCase();
 
-        } else {
-            let totalNilaiBobot = 0;
-            let totalBobot = 0;
-
-            const rows = assessments.map(a => {
-                const nama =
-                    a.indicator || a.nama || a.key || "Indikator";
-
-                const nilai = Number(a.score);
-
-                const catatan = a.note || "—";
-
-                const bobot =
-                    Number(a.weight || a.bobot) ||
-                    weights[nama] ||
-                    0;
-
-                const nilaiValid =
-                    a.score !== null &&
-                    a.score !== undefined &&
-                    String(a.score).trim() !== "" &&
-                    Number.isFinite(nilai);
-
-                if (nilaiValid && bobot > 0) {
-                    totalNilaiBobot += nilai * bobot;
-                    totalBobot += bobot;
-                }
-
-                return `
-                    <tr>
-                        <td>${escapeSatisfactionText(nama)}</td>
-                        <td style="text-align:center;">
-                            ${nilaiValid ? nilai.toString() : "—"}
-                        </td>
-                        <td>${escapeSatisfactionText(catatan)}</td>
-                    </tr>
-                `;
+                return nama === indicator.name.toLowerCase();
             });
 
-            if (assessmentBody) {
-                assessmentBody.innerHTML = rows.join("");
+            let nilaiTampil = "—";
+            let kriteriaTampil = "—";
+
+            if (assessment) {
+                const rawScore =
+                    assessment.score !== undefined
+                        ? assessment.score
+                        : assessment.nilai;
+
+                const nilai = Number(rawScore);
+
+                const nilaiValid =
+                    rawScore !== null &&
+                    rawScore !== undefined &&
+                    String(rawScore).trim() !== "" &&
+                    Number.isFinite(nilai);
+
+                if (nilaiValid) {
+                    nilaiTampil = nilai.toString();
+
+                    const bobot =
+                        Number(assessment.weight || assessment.bobot) ||
+                        indicator.weight;
+
+                    if (bobot > 0) {
+                        totalNilaiBobot += nilai * bobot;
+                        totalBobot += bobot;
+                    }
+                }
+
+                kriteriaTampil =
+                    assessment.note ||
+                    assessment.catatan ||
+                    assessment.criteria ||
+                    assessment.kriteria ||
+                    "—";
             }
 
-            // Gunakan nilai rata-rata dari server jika tersedia.
-            // Jika tidak tersedia, hitung dari nilai dan bobot.
-            let average = null;
+            return `
+                <tr>
+                    <td>${escapeHTML(indicator.name)}</td>
+                    <td style="text-align:center;font-weight:700;">
+                        ${escapeHTML(nilaiTampil)}
+                    </td>
+                    <td>${escapeHTML(kriteriaTampil)}</td>
+                </tr>
+            `;
+        });
 
-            if (
-                h.assessmentAverage !== null &&
-                h.assessmentAverage !== undefined &&
-                h.assessmentAverage !== "" &&
-                Number.isFinite(Number(h.assessmentAverage))
-            ) {
-                average = Number(h.assessmentAverage);
-            } else if (totalBobot > 0) {
-                average = totalNilaiBobot / totalBobot;
-            }
-
-            if (average !== null) {
-                setText("activityFinalScore", average.toFixed(2) + " / 10");
-                setText("activityScoreLabel", "Sudah dinilai");
-            } else {
-                setText("activityFinalScore", "—");
-                setText("activityScoreLabel", "Nilai belum lengkap");
-            }
+        if (assessmentBody) {
+            assessmentBody.innerHTML = rows.join("");
         }
+
+        // C. NILAI AKHIR
+        let average = null;
+
+        if (
+            h.assessmentAverage !== null &&
+            h.assessmentAverage !== undefined &&
+            h.assessmentAverage !== "" &&
+            Number.isFinite(Number(h.assessmentAverage))
+        ) {
+            average = Number(h.assessmentAverage);
+        } else if (totalBobot > 0) {
+            average = totalNilaiBobot / totalBobot;
+        }
+
+        setText(
+            "activityFinalScore",
+            average !== null
+                ? average.toFixed(2) + " / 10"
+                : "—"
+        );
 
     } catch (error) {
         console.error("Kesalahan mengisi detail kegiatan:", error);
@@ -3949,16 +4004,74 @@ document.getElementById("satisfactionModalLater").addEventListener("click",()=>{
         document.body.style.overflow = "";
     }
 
-    const closeTop = document.getElementById("closeActivityModal");
-    const closeBottom = document.getElementById("closeActivityModalBottom");
+    // Tombol X untuk menutup pop-up.
+const closeTop = document.getElementById("closeActivityModal");
 
-    if (closeTop) {
-        closeTop.addEventListener("click", closeModal);
-    }
+if (closeTop) {
+    closeTop.addEventListener("click", closeModal);
+}
 
-    if (closeBottom) {
-        closeBottom.addEventListener("click", closeModal);
-    }
+// Tombol Bagikan menggunakan menu berbagi bawaan perangkat.
+const shareButton = document.getElementById("shareActivityModal");
+
+if (shareButton) {
+    shareButton.addEventListener("click", async function () {
+
+        const student = document.getElementById("activityStudent")?.textContent || "";
+        const subject = document.getElementById("activitySubject")?.textContent || "";
+        const tutor = document.getElementById("activityTutor")?.textContent || "";
+        const date = document.getElementById("activityDate")?.textContent || "";
+        const duration = document.getElementById("activityDuration")?.textContent || "";
+        const topic = document.getElementById("activityTopic")?.textContent || "";
+        const activity = document.getElementById("activityDescription")?.textContent || "";
+        const score = document.getElementById("activityFinalScore")?.textContent || "";
+        const tutorNote = document.getElementById("activityGeneralNote")?.textContent || "";
+
+        const shareText = [
+            "DETAIL KEGIATAN BELAJAR",
+            "SURYANTARA EDUCATION",
+            "",
+            "Nama Siswa: " + student,
+            "Mata Pelajaran: " + subject,
+            "Tentor: " + tutor,
+            "Tanggal: " + date,
+            "Durasi: " + duration,
+            "Topik: " + topic,
+            "",
+            "Aktivitas Pembelajaran:",
+            activity,
+            "",
+            "Nilai Akhir: " + score,
+            "",
+            "Catatan Tentor:",
+            tutorNote,
+            "",
+            "Belajar Hari Ini, Bersinar Esok Hari"
+        ].join("\n");
+
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: "Detail Kegiatan Belajar - Suryantara Education",
+                    text: shareText
+                });
+
+            } else if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareText);
+                alert("Detail kegiatan berhasil disalin. Silakan bagikan melalui aplikasi pilihan Anda.");
+
+            } else {
+                alert("Fitur berbagi tidak didukung oleh browser ini.");
+            }
+
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                console.error("Gagal membagikan detail kegiatan:", error);
+                alert("Detail kegiatan belum berhasil dibagikan. Silakan coba kembali.");
+            }
+        }
+    });
+}
 
     // Menutup ketika area luar pop-up diklik.
     modal.addEventListener("click", function (event) {
