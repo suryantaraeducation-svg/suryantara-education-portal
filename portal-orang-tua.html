@@ -3524,15 +3524,30 @@ function financeReportSelection(){
 
     const debitRows=all.filter(item=>item._debit>0);
     const latestThirty=debitRows.slice(-30);
-    const cutoffDate=latestThirty.length ? latestThirty[0]._date : (all[0]?all[0]._date:null);
 
-    // Jika belum ada transaksi debit, tetap tampilkan seluruh transaksi.
-    // Jika sudah ada, ambil seluruh kredit/debit sejak tanggal debit ke-30 terbaru.
-    const reportRows=cutoffDate
-        ? all.filter(item=>item._date>=cutoffDate)
+    // Batas laporan harus memakai posisi transaksi, bukan tanggal saja.
+    // Dengan demikian, beberapa transaksi pada tanggal yang sama tetap
+    // dapat dipisahkan secara akurat berdasarkan urutan pencatatannya.
+    const boundary=latestThirty.length
+        ? latestThirty[0]
+        : (all[0]||null);
+    const cutoffDate=boundary ? boundary._date : null;
+
+    function isAtOrAfterBoundary(item){
+        if(!boundary) return true;
+        const itemTime=item._date.getTime();
+        const boundaryTime=boundary._date.getTime();
+        return itemTime>boundaryTime ||
+            (itemTime===boundaryTime && item._originalIndex>=boundary._originalIndex);
+    }
+
+    // Tampilkan 30 debit terbaru beserta seluruh kredit/transaksi lain
+    // yang terjadi sejak posisi debit tertua dalam kelompok tersebut.
+    const reportRows=boundary
+        ? all.filter(isAtOrAfterBoundary)
         : all;
-    const openingRows=cutoffDate
-        ? all.filter(item=>item._date<cutoffDate)
+    const openingRows=boundary
+        ? all.filter(item=>!isAtOrAfterBoundary(item))
         : [];
 
     const openingBalance=openingRows.reduce((sum,item)=>sum+item._kredit-item._debit,0);
@@ -3571,8 +3586,16 @@ function downloadFinancePdf(){
         <td class="num">${escapeHTML(formatRupiah(r.saldo))}</td>
       </tr>`).join(""):'<tr><td colspan="7">Belum ada transaksi.</td></tr>';
     const familyNames=students.map(s=>s.name).filter(Boolean).join(", ");
+    // Gunakan komponen tanggal lokal agar zona waktu Indonesia tidak
+    // menggeser tanggal laporan satu hari ke belakang akibat konversi UTC.
+    const localDateKey=function(date){
+        const y=date.getFullYear();
+        const m=String(date.getMonth()+1).padStart(2,"0");
+        const d=String(date.getDate()).padStart(2,"0");
+        return `${y}-${m}-${d}`;
+    };
     const periodLabel=report.cutoffDate
-        ? `${formatFinanceDate(report.cutoffDate.toISOString().slice(0,10))} sampai ${formatFinanceDate(new Date().toISOString().slice(0,10))}`
+        ? `${formatFinanceDate(localDateKey(report.cutoffDate))} sampai ${formatFinanceDate(localDateKey(new Date()))}`
         : "Belum ada transaksi";
 
     printWindow.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Keuangan Suryantara Education</title>
