@@ -3476,9 +3476,7 @@ function renderFamilyFinance(){
     if(!rows.length){
         body.innerHTML='<tr><td colspan="6" class="finance-empty">Belum ada transaksi keuangan yang tercatat.</td></tr>';
     }else{
-        // Urutan pop-up: transaksi terbaru di atas, transaksi terdahulu di bawah.
-        // Saldo tiap baris tetap memakai saldoAkhir asli dari backend.
-        body.innerHTML=[...rows].reverse().map(item=>{
+        body.innerHTML=rows.map(item=>{
             const debit=Number(item.debit||0);
             const kredit=Number(item.kredit||0);
             const name=escapeHTML(item.namaSiswa||"—");
@@ -3521,34 +3519,43 @@ function financeReportSelection(){
         }))
         .filter(item=>item._date);
 
-    // Urutan kronologis untuk menghitung batas periode dan saldo.
-    // Indeks asal menjadi pemecah seri bila waktu transaksi sama persis.
-    const compareChronological=(a,b)=>
-        (a._date-b._date) || (a._originalIndex-b._originalIndex);
-    all.sort(compareChronological);
+    // Urutkan kronologis. Indeks asal menjaga urutan transaksi pada tanggal yang sama.
+    all.sort((a,b)=>a._date-b._date || a._originalIndex-b._originalIndex);
 
     const debitRows=all.filter(item=>item._debit>0);
     const latestThirty=debitRows.slice(-30);
-    const cutoffItem=latestThirty.length
+
+    // Batas laporan harus memakai posisi transaksi, bukan tanggal saja.
+    // Dengan demikian, beberapa transaksi pada tanggal yang sama tetap
+    // dapat dipisahkan secara akurat berdasarkan urutan pencatatannya.
+    const boundary=latestThirty.length
         ? latestThirty[0]
         : (all[0]||null);
+    const cutoffDate=boundary ? boundary._date : null;
 
-    // Gunakan timestamp + urutan asal, bukan tanggal kalender saja.
-    // Dengan demikian, 40 debit pada hari yang sama tetap dibatasi menjadi 30.
-    const isAtOrAfterCutoff=item=>!cutoffItem || compareChronological(item,cutoffItem)>=0;
-    const reportRows=cutoffItem ? all.filter(isAtOrAfterCutoff) : [];
-    const openingRows=cutoffItem ? all.filter(item=>compareChronological(item,cutoffItem)<0) : [];
+    function isAtOrAfterBoundary(item){
+        if(!boundary) return true;
+        const itemTime=item._date.getTime();
+        const boundaryTime=boundary._date.getTime();
+        return itemTime>boundaryTime ||
+            (itemTime===boundaryTime && item._originalIndex>=boundary._originalIndex);
+    }
+
+    // Tampilkan 30 debit terbaru beserta seluruh kredit/transaksi lain
+    // yang terjadi sejak posisi debit tertua dalam kelompok tersebut.
+    const reportRows=boundary
+        ? all.filter(isAtOrAfterBoundary)
+        : all;
+    const openingRows=boundary
+        ? all.filter(item=>!isAtOrAfterBoundary(item))
+        : [];
 
     const openingBalance=openingRows.reduce((sum,item)=>sum+item._kredit-item._debit,0);
     const reportNet=reportRows.reduce((sum,item)=>sum+item._kredit-item._debit,0);
     const endingBalance=openingBalance+reportNet;
 
-    // Saldo transaksi tetap saldo setelah transaksi tersebut terjadi.
-    // Hanya urutan tampilannya yang dibalik: terbaru di atas, terdahulu di bawah.
-    const displayRows=reportRows.slice().reverse();
-
     return {
-        rows:displayRows.map(item=>({
+        rows:reportRows.map(item=>({
             tanggal:formatFinanceDate(item.tanggal),
             siswa:item.namaSiswa||"—",
             jenis:item.jenisTransaksi||"",
@@ -3560,7 +3567,7 @@ function financeReportSelection(){
         openingBalance,
         endingBalance,
         debitCount:reportRows.filter(item=>item._debit>0).length,
-        cutoffDate:cutoffItem ? cutoffItem._date : null,
+        cutoffDate,
         totalAvailableDebits:debitRows.length
     };
 }
