@@ -1606,31 +1606,59 @@
     </button>
     </article>
 
-    <!-- KARTU 3: KUOTA BELAJAR -->
-    <article class="parent-summary-card">
-      <div class="parent-summary-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 15h2M6 6V4a1 1 0 0 1 1-1h12"/></svg>
-      </div>
-      <p class="parent-summary-label">Kuota Belajar</p>
-      <p class="parent-summary-value" id="familyBalanceValue">Memuat kuota...</p>
-      <p class="parent-summary-detail"><span id="familyQuotaPercent">—</span> · <span id="familyBalanceAmount">Saldo: —</span></p>
-      <div class="parent-quota-line" id="familyQuotaProgressTrack" role="progressbar" aria-label="Sisa kuota belajar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="parent-quota-line-fill" id="familyQuotaProgressBar"></div>
-      </div>
-      <a class="parent-summary-action" href="#keuangan">
-        <a href="#keuangan" class="family-finance-detail-button">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
-              <path d="M2.5 9h19M16 14h2"/>
-          </svg>
-      
-          <span>Lihat Detail Keuangan</span>
-      
-          <span class="finance-button-arrow">→</span>
-        </a>
-      </a>
-      <span id="familyBalanceNote" hidden></span>
-    </article>
+    
+
+<!-- KARTU 3: KUOTA BELAJAR -->
+<article class="parent-summary-card">
+  <div class="parent-summary-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="6" width="18" height="14" rx="2"/>
+      <path d="M3 9h18M16 15h2M6 6V4a1 1 0 0 1 1-1h12"/>
+    </svg>
+  </div>
+
+  <p class="parent-summary-label">Kuota Belajar</p>
+
+  <p class="parent-summary-value" id="familyBalanceValue">
+    Memuat kuota...
+  </p>
+
+  <p class="parent-summary-detail">
+    <span id="familyQuotaPercent">—</span> ·
+    <span id="familyBalanceAmount">Saldo: —</span>
+  </p>
+
+  <div
+    class="parent-quota-line"
+    id="familyQuotaProgressTrack"
+    role="progressbar"
+    aria-label="Sisa kuota belajar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <div
+      class="parent-quota-line-fill"
+      id="familyQuotaProgressBar">
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="family-finance-detail-button"
+    id="openFinanceDetail"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+      <path d="M2.5 9h19M16 14h2"/>
+    </svg>
+
+    <span>Lihat Detail Keuangan</span>
+    <span class="finance-button-arrow">→</span>
+  </button>
+
+  <span id="familyBalanceNote" hidden></span>
+</article>
 
     <!-- KARTU 4: RIWAYAT BELAJAR -->
     <article class="parent-summary-card">
@@ -3671,6 +3699,11 @@ function downloadFinancePdf(){
 .family-finance-detail-button:focus-visible {
     outline: 3px solid #D6AE55;
     outline-offset: 3px;
+}
+.family-finance-detail-button {
+    font-family: Inter, sans-serif;
+    box-sizing: border-box;
+    appearance: none;
 }
 
 @media(max-width:600px) {
