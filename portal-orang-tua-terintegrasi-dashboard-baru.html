@@ -1355,6 +1355,67 @@
     }
 }
 
+/* PENYEMPURNAAN KARTU KUOTA BELAJAR */
+
+/* Garis persentase kuota */
+.parent-quota-line {
+    width: 100%;
+    height: 9px;
+    margin-top: 14px;
+    margin-bottom: 20px;
+    background: #e8edf3;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Bagian garis yang terisi */
+.parent-quota-line-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #b9953f, #d6b65e);
+    transition: width 0.4s ease;
+}
+
+/* Tombol detail keuangan */
+.family-finance-detail-button {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 8px;
+    padding: 13px 18px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    background: #173452;
+    color: #ffffff !important;
+    border: 1px solid #173452;
+    border-radius: 12px;
+
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none !important;
+
+    box-shadow: 0 4px 12px rgba(23, 52, 82, 0.15);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.family-finance-detail-button:hover {
+    background: #24496f;
+    box-shadow: 0 6px 16px rgba(23, 52, 82, 0.2);
+    transform: translateY(-2px);
+}
+
+.family-finance-detail-button:active {
+    transform: scale(0.98);
+}
+
+.family-finance-detail-button:focus-visible {
+    outline: 3px solid #d6ae55;
+    outline-offset: 3px;
+}
+
 </style>
 </head>
 <body class="parent-portal-page">
