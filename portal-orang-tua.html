@@ -3476,7 +3476,9 @@ function renderFamilyFinance(){
     if(!rows.length){
         body.innerHTML='<tr><td colspan="6" class="finance-empty">Belum ada transaksi keuangan yang tercatat.</td></tr>';
     }else{
-        body.innerHTML=rows.map(item=>{
+        // Urutan pop-up: transaksi terbaru di atas, transaksi terdahulu di bawah.
+        // Saldo tiap baris tetap memakai saldoAkhir asli dari backend.
+        body.innerHTML=[...rows].reverse().map(item=>{
             const debit=Number(item.debit||0);
             const kredit=Number(item.kredit||0);
             const name=escapeHTML(item.namaSiswa||"—");
