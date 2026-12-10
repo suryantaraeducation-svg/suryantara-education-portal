@@ -922,6 +922,14 @@
 .finance-modal-heading h2{margin:0;color:var(--navy);font-family:Poppins,sans-serif;font-size:21px}
 .finance-modal-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
 .finance-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:9px;background:#f1f3f6;color:var(--navy);font-size:27px;line-height:1;cursor:pointer}
+.finance-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.finance-modal-download{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 18px;border:1px solid var(--navy);border-radius:10px;background:var(--navy);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 10px rgba(16,37,66,.14);transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+.finance-modal-download:hover{background:#24496f;box-shadow:0 6px 14px rgba(16,37,66,.2);transform:translateY(-1px)}
+.finance-modal-download:active{transform:scale(.98)}
+.finance-modal-download:focus-visible{outline:3px solid #d6ae55;outline-offset:3px}
+.finance-modal-download:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.finance-modal-download svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.finance-modal-actions{justify-content:stretch}.finance-modal-download{width:100%}}
 @media(max-width:600px){.finance-dialog{padding:17px}.finance-modal-heading h2{font-size:18px}.family-balance-card{padding:20px;gap:12px}.family-balance-icon{flex-basis:44px;width:44px;height:44px;font-size:21px}.family-balance-footer{flex-direction:column;align-items:flex-start}.finance-panel{padding:17px}.finance-panel-heading{align-items:flex-start;flex-direction:column}.finance-actions{width:100%}.finance-btn{flex:1}}
 /* PERBAIKAN POSISI POP-UP DETAIL KEGIATAN */
 #activityDetailModal {
@@ -1834,6 +1842,15 @@
       </table>
     </div>
     <p class="finance-footnote">Saldo keluarga merupakan saldo gabungan. Penggunaan saldo untuk sesi belajar dicatat setelah riwayat belajar disimpan oleh tentor.</p>
+    <div class="finance-modal-actions">
+      <button type="button" class="finance-modal-download" id="downloadFinancePdfModal">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v12m0 0 4-4m-4 4-4-4"/>
+          <path d="M5 17v3h14v-3"/>
+        </svg>
+        <span>Unduh PDF</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -3393,6 +3410,7 @@ function renderFamilyFinance(){
     const progressTrack=document.getElementById("familyQuotaProgressTrack");
     const body=document.getElementById("familyTransactionsBody");
     const pdfButton=document.getElementById("downloadFinancePdf");
+    const pdfModalButton=document.getElementById("downloadFinancePdfModal");
     if(!balanceEl || !body) return;
 
     const balance=familyBalanceData && familyBalanceData.success
@@ -3474,6 +3492,7 @@ function renderFamilyFinance(){
         }).join("");
     }
     if(pdfButton) pdfButton.disabled=!familyBalanceData && !rows.length;
+    if(pdfModalButton) pdfModalButton.disabled=!familyBalanceData && !rows.length;
 }
 
 function financeReportRows(){
@@ -3870,6 +3889,7 @@ function downloadFinancePdf(){
 }
 
 document.getElementById("downloadFinancePdf").addEventListener("click",downloadFinancePdf);
+document.getElementById("downloadFinancePdfModal").addEventListener("click",downloadFinancePdf);
 
 const financeDetailModal=document.getElementById("financeDetailModal");
 document.getElementById("openFinanceDetail").addEventListener("click",()=>financeDetailModal.classList.add("show"));
