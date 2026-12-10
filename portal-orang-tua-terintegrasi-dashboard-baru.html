@@ -1617,7 +1617,18 @@
       <div class="parent-quota-line" id="familyQuotaProgressTrack" role="progressbar" aria-label="Sisa kuota belajar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="parent-quota-line-fill" id="familyQuotaProgressBar"></div>
       </div>
-      <a class="parent-summary-action" href="#keuangan">Detail Keuangan →</a>
+      <a class="parent-summary-action" href="#keuangan">
+        <a href="#keuangan" class="family-finance-detail-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+              <path d="M2.5 9h19M16 14h2"/>
+          </svg>
+      
+          <span>Lihat Detail Keuangan</span>
+      
+          <span class="finance-button-arrow">→</span>
+        </a>
+      </a>
       <span id="familyBalanceNote" hidden></span>
     </article>
 
@@ -3598,6 +3609,68 @@ function downloadFinancePdf(){
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+}
+
+
+/* TOMBOL DETAIL KEUANGAN */
+.family-finance-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 12px 18px;
+
+    background: #173452;
+    color: #ffffff !important;
+
+    border: 1px solid #173452;
+    border-radius: 11px;
+
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none !important;
+
+    box-shadow: 0 4px 10px rgba(23, 52, 82, 0.14);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.family-finance-detail-button svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.finance-button-arrow {
+    font-size: 21px;
+    transition: transform 0.2s ease;
+}
+
+.family-finance-detail-button:hover {
+    background: #24496F;
+    box-shadow: 0 6px 14px rgba(23, 52, 82, 0.22);
+    transform: translateY(-2px);
+}
+
+.family-finance-detail-button:hover .finance-button-arrow {
+    transform: translateX(4px);
+}
+
+.family-finance-detail-button:active {
+    transform: scale(0.98);
+}
+
+.family-finance-detail-button:focus-visible {
+    outline: 3px solid #D6AE55;
+    outline-offset: 3px;
 }
 
 @media(max-width:600px) {
