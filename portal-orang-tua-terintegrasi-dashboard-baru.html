@@ -1212,6 +1212,149 @@
         flex-shrink: 0;
     }
 }
+
+
+/* =====================================
+   TABEL PENILAIAN PEMBELAJARAN
+===================================== */
+
+.activity-assessment-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 16px;
+    border: 1px solid #dce4ee;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.activity-assessment-table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    color: #183452;
+}
+
+.activity-assessment-table thead {
+    background: #183452;
+}
+
+.activity-assessment-table th {
+    padding: 15px 16px;
+    background: #183452;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #183452;
+}
+
+.activity-assessment-table th:first-child {
+    border-top-left-radius: 10px;
+}
+
+.activity-assessment-table th:last-child {
+    border-top-right-radius: 10px;
+}
+
+.activity-assessment-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #e9eef4;
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+.activity-assessment-table tbody tr:nth-child(even) {
+    background: #f6f8fb;
+}
+
+.activity-assessment-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+}
+
+.activity-assessment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.activity-assessment-table tbody tr:hover {
+    background: #f0f5fb;
+}
+
+/* Kolom nomor dan nilai */
+.activity-assessment-table th:nth-child(1),
+.activity-assessment-table td:nth-child(1) {
+    width: 48px;
+    text-align: center;
+}
+
+.activity-assessment-table th:nth-child(3),
+.activity-assessment-table td:nth-child(3) {
+    width: 75px;
+    text-align: center;
+}
+
+.activity-assessment-table td:nth-child(3) {
+    font-weight: 700;
+    color: #183452;
+}
+
+/* Kolom kriteria */
+.activity-assessment-table td:nth-child(4) {
+    white-space: nowrap;
+}
+
+/* Ringkasan nilai akhir */
+.activity-score-summary {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.activity-score-summary > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: #fff8e9;
+    border: 1px solid #f1dfb5;
+    border-radius: 10px;
+}
+
+.activity-score-summary span {
+    color: #53657a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.activity-score-summary strong {
+    color: #183452;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+    .activity-assessment-table {
+        font-size: 13px;
+        min-width: 450px;
+    }
+
+    .activity-assessment-table th,
+    .activity-assessment-table td {
+        padding: 12px 10px;
+    }
+
+    .activity-score-summary {
+        justify-content: stretch;
+    }
+
+    .activity-score-summary > div {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
 </style>
 </head>
 <body class="parent-portal-page">
@@ -1887,6 +2030,7 @@ dan dicatat oleh tutor.
                     <table class="activity-assessment-table">
                         <thead>
                             <tr>
+                                <th>No.</th>
                                 <th>Indikator</th>
                                 <th>Nilai</th>
                                 <th>Kriteria</th>
@@ -2614,6 +2758,7 @@ function openLatestActivity() {
 
             return `
                 <tr>
+                    <td style="text-align:center;">${indicators.indexOf(indicator) + 1}</td>
                     <td>${escapeHTML(indicator.name)}</td>
                     <td style="text-align:center;font-weight:700;">
                         ${escapeHTML(nilaiTampil)}
