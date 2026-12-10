@@ -1643,22 +1643,19 @@
     </div>
   </div>
 
-  <button
-    type="button"
-    class="family-finance-detail-button"
-    id="openFinanceDetail"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
-      <path d="M2.5 9h19M16 14h2"/>
-    </svg>
+  <a
+  href="#keuangan"
+  class="family-finance-detail-button"
+  onclick="document.getElementById('financeDetailModal').classList.add('show'); return false;"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+    <path d="M2.5 9h19M16 14h2"/>
+  </svg>
 
-    <span>Lihat Detail Keuangan</span>
-    <span class="finance-button-arrow">→</span>
-  </button>
-
-  <span id="familyBalanceNote" hidden></span>
-</article>
+  <span>Lihat Detail Keuangan</span>
+  <span class="finance-button-arrow">→</span>
+</a>
 
     <!-- KARTU 4: RIWAYAT BELAJAR -->
     <article class="parent-summary-card">
