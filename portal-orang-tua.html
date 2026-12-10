@@ -3476,7 +3476,23 @@ function renderFamilyFinance(){
     if(!rows.length){
         body.innerHTML='<tr><td colspan="6" class="finance-empty">Belum ada transaksi keuangan yang tercatat.</td></tr>';
     }else{
-        body.innerHTML=rows.map(item=>{
+        // Pop-up menampilkan transaksi secara kronologis:
+        // transaksi terdahulu di atas dan transaksi terbaru di bawah.
+        // Saldo tiap transaksi tetap memakai nilai saldoAkhir dari backend.
+        const popupRows=rows
+            .map((item,index)=>({
+                item,
+                index,
+                date:parseFinanceDateForReport(item.tanggal)
+            }))
+            .sort((a,b)=>{
+                if(a.date && b.date) return a.date.getTime()-b.date.getTime() || a.index-b.index;
+                if(a.date) return -1;
+                if(b.date) return 1;
+                return a.index-b.index;
+            });
+
+        body.innerHTML=popupRows.map(({item})=>{
             const debit=Number(item.debit||0);
             const kredit=Number(item.kredit||0);
             const name=escapeHTML(item.namaSiswa||"—");
