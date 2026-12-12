@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id" class="admin-auth-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin | Suryantara Education</title>
+<style>
+:root{--navy:#0b1f3a;--navy2:#16365f;--gold:#d7aa3d;--bg:#f5f7fb;--text:#172033;--muted:#687386;--border:#e2e8f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 24px}.header-inner{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--gold)}.header-right{display:flex;align-items:center;gap:14px;font-size:13px;color:#e6edf7}
+.container{max-width:1120px;margin:32px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:25px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#a77b16;margin:0 0 8px}h1{font-size:30px;margin:0 0 8px;color:var(--navy)}.welcome p{margin:0;color:var(--muted);line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:7px;background:#fff4d6;color:#79570d;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.section-title{font-size:17px;margin:0 0 14px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.menu-card{display:flex;gap:16px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:22px;text-decoration:none;color:inherit;box-shadow:0 5px 18px rgba(20,35,60,.045);transition:transform .15s,box-shadow .15s,border-color .15s}
+.menu-card:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(20,35,60,.09);border-color:#d4b76b}
+.icon-wrap{width:52px;height:52px;flex:0 0 52px;border-radius:13px;background:#edf2f8;display:grid;place-items:center;font-size:25px}.menu-card:nth-child(3) .icon-wrap{background:#fff4d6}.menu-card:nth-child(4) .icon-wrap{background:#eaf7ee}
+.card-content{flex:1;min-width:0}.card-content h3{font-size:17px;margin:2px 0 8px;color:var(--navy)}.card-content p{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 14px}
+.card-link{font-size:13px;font-weight:700;color:#956c10}.arrow{float:right;color:#9aa5b5;font-size:20px;margin-top:-2px}
+.note{margin-top:22px;padding:15px 17px;border:1px solid #ead9a8;background:#fffbef;border-radius:12px;color:#6f5718;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#8993a3;font-size:12px;padding:26px 16px 32px}
+
+.quota-panel[hidden]{display:none}.quota-panel{margin:22px 0 28px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 5px 18px rgba(20,35,60,.045)}
+.quota-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.quota-head h2{font-size:18px;color:var(--navy);margin:0 0 6px}.quota-head p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.quota-settings{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#f7f9fc;border:1px solid var(--border);padding:12px;border-radius:12px;margin:14px 0}
+.quota-settings label{display:grid;gap:5px;font-size:11px;color:var(--muted);font-weight:700}.quota-settings input{width:92px;padding:8px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:var(--text);background:#fff}
+.quota-button{border:0;border-radius:9px;padding:9px 13px;background:var(--navy);color:#fff;font-weight:700;font-size:12px;cursor:pointer}.quota-button.secondary{background:#eef2f7;color:var(--navy)}
+.quota-list{display:grid;gap:10px}.quota-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:14px}
+.quota-item h3{font-size:14px;color:var(--navy);margin:0 0 5px}.quota-meta{font-size:12px;line-height:1.65;color:var(--muted)}.quota-status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:800;margin-left:6px}
+.quota-status.critical{background:#fee2e2;color:#991b1b}.quota-status.low{background:#fff1cf;color:#805b0b}.quota-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.quota-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px;background:#f8fafc;border-radius:10px}
+@media(max-width:650px){.quota-panel{padding:15px}.quota-item{grid-template-columns:1fr}.quota-actions{justify-content:flex-start}}
+@media(max-width:650px){header{padding:16px}.header-inner{align-items:flex-start;flex-direction:column}.header-right{font-size:12px}.container{margin:24px auto;padding:0 15px}.welcome{flex-direction:column}.welcome h1{font-size:26px}.grid{grid-template-columns:1fr;gap:12px}.menu-card{padding:18px}.icon-wrap{width:46px;height:46px;flex-basis:46px;font-size:22px}.pill{white-space:normal}}
+/* Dashboard tidak ditampilkan sebelum sesi Admin divalidasi oleh server. */
+html.admin-auth-pending body{visibility:hidden}
+html.admin-auth-ready body{visibility:visible}
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand">SURYANTARA <span>EDUCATION</span></div><div class="header-right"><span>🔐 Area Administrasi</span><span>•</span><span>Dashboard Admin</span></div></div></header>
+<main class="container">
+<section class="welcome"><div><p class="eyebrow">PUSAT PENGELOLAAN</p><h1>Dashboard Admin</h1><p>Selamat datang di pusat pengelolaan Suryantara Education.<br>Silakan pilih layanan yang ingin dikelola.</p></div></section>
+<section class="quota-panel" id="quotaPanel" aria-labelledby="quotaTitle" hidden>
+  <div class="quota-head">
+    <div><h2 id="quotaTitle">Peringatan Kuota Belajar</h2><p>Daftar keluarga dengan estimasi sisa durasi belajar yang mulai menipis. Saldo dihitung bersama berdasarkan akun keluarga.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="quota-button secondary" id="refreshQuotaBtn">↻ Perbarui data</button><button type="button" class="quota-button secondary" id="closeQuotaBtn">Tutup</button></div>
+  </div>
+  <div class="quota-settings">
+    <label>Menipis (menit)<input type="number" id="quotaLowThreshold" min="1" step="1" value="180"></label>
+    <label>Kritis (menit)<input type="number" id="quotaCriticalThreshold" min="0" step="1" value="60"></label>
+    <button type="button" class="quota-button" id="saveQuotaSettingsBtn">Simpan ambang</button>
+    <span id="quotaSettingsMessage" class="quota-meta">Ambang awal: 180 menit dan 60 menit.</span>
+  </div>
+  <div id="quotaAlertList" class="quota-list"><div class="quota-empty">Memuat data kuota belajar...</div></div>
+</section>
+<h2 class="section-title">Menu Pengelolaan</h2>
+<section class="grid" aria-label="Menu pengelolaan">
+<a class="menu-card" href="data-siswaa-tarif-per-jam-v2.html"><div class="icon-wrap">👥</div><div class="card-content"><span class="arrow">↗</span><h3>Kelola Siswa</h3><p>Lihat dan kelola data siswa yang terdaftar di Suryantara Education.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="kelola-jadwal.html"><div class="icon-wrap">🗓️</div><div class="card-content"><span class="arrow">↗</span><h3>Kelola Jadwal</h3><p>Atur jadwal belajar, tutor, hari, dan jam pembelajaran siswa.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="verifikasi-tentor.html"><div class="icon-wrap">🧑‍🏫</div><div class="card-content"><span class="arrow">↗</span><h3>Verifikasi Tentor</h3><p>Periksa profil pendaftar tentor dan tentukan status penerimaan.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="admin-riwayat.html"><div class="icon-wrap">📚</div><div class="card-content"><span class="arrow">↗</span><h3>Riwayat Belajar</h3><p>Tinjau aktivitas dan catatan pembelajaran yang dibuat tutor.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="kelola-akun.html"><div class="icon-wrap">🔐</div><div class="card-content"><span class="arrow">↗</span><h3>Kelola Akun &amp; Password</h3><p>Lihat akun orang tua dan tentor, lalu tetapkan kata sandi sementara secara aman.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="admin-verifikasi-tambah-saldo.html"><div class="icon-wrap">💳</div><div class="card-content"><span class="arrow">↗</span><h3>Verifikasi Tambah Saldo</h3><p>Periksa bukti pembayaran QRIS dan setujui atau tolak pengajuan penambahan saldo keluarga.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="admin-pembayaran-langsung.html"><div class="icon-wrap">💰</div><div class="card-content"><span class="arrow">↗</span><h3>Catat Pembayaran Langsung</h3><p>Catat pembayaran QRIS yang diterima langsung oleh Admin dan tambahkan saldo ke akun keluarga.</p><span class="card-link">Buka menu →</span></div></a>
+<a class="menu-card" href="#" id="openQuotaMenu" aria-controls="quotaPanel"><div class="icon-wrap">📣</div><div class="card-content"><span class="arrow">⌄</span><h3>Peringatkan Orang Tua</h3><p>Lihat keluarga dengan kuota belajar menipis atau kritis dan siapkan pesan pengingat melalui WhatsApp.</p><span class="card-link">Buka fitur →</span></div></a>
+<a class="menu-card" href="kelola-penilaian.html"><div class="icon-wrap">⭐</div><div class="card-content"><span class="arrow">↗</span><h3>Kelola Penilaian Orang Tua</h3><p>Verifikasi penilaian dan pilih pengalaman orang tua yang akan ditampilkan di website.</p><span class="card-link">Buka menu →</span></div></a>
+</section>
+
+</main>
+<footer>Suryantara Education · Belajar Hari Ini, Bersinar Esok Hari</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Samakan URL ini dengan URL deployment Apps Script yang dipakai halaman login.
+  const API_URL = "https://script.google.com/macros/s/AKfycbyJMViFLWpmuHeHj8qPntVDfwHzM1WakDjwY8UTOnrH14PHOZQFnw0E-tIGpz57KPtS/exec";
+  const LOGIN_URL = "login.html";
+  const QUOTA_SETTINGS_KEY = "suryantaraQuotaAlertThresholds";
+  let quotaAlertItems = [];
+
+  function quotaFormatRupiah(value) {
+  const nominal = Number(value) || 0;
+  const tanda = nominal < 0 ? "-" : "";
+  return tanda + "Rp " + Math.abs(nominal).toLocaleString("id-ID");
+}
+
+  function quotaEscape(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"})[ch];
+    });
+  }
+
+  function quotaGetThresholds() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(QUOTA_SETTINGS_KEY) || "{}"); } catch (e) {}
+    const low = Math.max(1, Number(saved.low) || 180);
+    const critical = Math.max(0, Number(saved.critical) || 60);
+    return {low:low, critical:Math.min(critical, low)};
+  }
+
+  function quotaRender() {
+    const list = document.getElementById("quotaAlertList");
+    if (!list) return;
+    const thresholds = quotaGetThresholds();
+    const alerts = quotaAlertItems.filter(function(item) {
+      return item.kesepakatanAktif && item.sisaMenit !== null && item.sisaMenit <= thresholds.low;
+    });
+
+    if (!alerts.length) {
+      list.innerHTML = '<div class="quota-empty">Tidak ada siswa dengan kuota menipis atau kritis berdasarkan ambang saat ini.</div>';
+      return;
+    }
+
+    list.innerHTML = alerts.map(function(item) {
+      const critical = item.sisaMenit <= thresholds.critical;
+      const statusText = critical ? "KRITIS" : "MENIPIS";
+      const statusClass = critical ? "critical" : "low";
+      
+const namaSiswa = item.namaSiswa || "Ananda";
+const sisaMenit = Number(item.sisaMenit) || 0;
+
+const waktuSekarang = new Date().getHours();
+const salamWaktu =
+  waktuSekarang >= 4 && waktuSekarang < 11 ? "Pagi" :
+  waktuSekarang >= 11 && waktuSekarang < 15 ? "Siang" :
+  waktuSekarang >= 15 && waktuSekarang < 18 ? "Sore" : "Malam";
+
+const statusKuota = sisaMenit <= 0
+  ? "sudah habis"
+  : "mulai menipis";
+
+const message = [
+  "Selamat " + salamWaktu + " Ayah/Bunda " + namaSiswa + ".",
+  "",
+  "Semoga Bapak/Ibu senantiasa diberikan kesehatan dan keberkahan, serta Ananda " + namaSiswa + " selalu bersemangat dalam belajarnya dan meraih prestasi tertinggi.",
+  "",
+  "Bapak/Ibu yang kami hormati,",
+  "",
+  "Melalui pesan ini, kami ingin menyampaikan informasi mengenai jumlah kuota belajar Ananda di Suryantara Education.",
+  "",
+  "Berdasarkan catatan administrasi kami, kuota belajar Ananda saat ini " + statusKuota + " dengan sisa kuota belajar sebesar " + sisaMenit.toLocaleString("id-ID") + " menit dan sisa saldo sebesar " + quotaFormatRupiah(item.saldoKeluarga) + ".",
+  "",
+  "Sehubungan dengan hal tersebut, kami mengharapkan agar Bapak/Ibu dapat memperbarui kuota belajar Ananda agar kegiatan pembelajaran pada periode berikutnya dapat berjalan dengan lancar. Pembaruan kuota belajar dapat dilakukan melalui portal orang tua maupun secara langsung melalui QRIS Suryantara Education.",
+  "",
+  "Bapak/Ibu, kami percaya bahwa keberhasilan belajar Ananda tidak hanya ditentukan oleh siswa dan guru, tetapi juga oleh keterlibatan serta dukungan penuh dari orang tua dalam setiap usaha dan proses belajarnya. Oleh sebab itu, kami berharap Bapak/Ibu dapat senantiasa memantau perkembangan belajar serta riwayat pembelajaran Ananda melalui portal orang tua yang telah kami sediakan.",
+  "",
+  "Terima kasih atas kepercayaan Bapak/Ibu kepada Suryantara Education dalam mendampingi perjalanan belajar Ananda.",
+  "",
+  "Suryantara Education",
+  "Belajar Hari Ini, Bersinar Esok Hari"
+].join("\n");
+
+      const phone = String(item.whatsappWali || "").replace(/\D/g, "");
+      const waPhone = phone.startsWith("0") ? "62" + phone.slice(1) : (phone.startsWith("62") ? phone : (phone ? "62" + phone : ""));
+      const waUrl = waPhone ? "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(message) : "";
+      return '<article class="quota-item">' +
+        '<div><h3>' + quotaEscape(item.namaSiswa || "Siswa") + '<span class="quota-status ' + statusClass + '">' + statusText + '</span></h3>' +
+        '<div class="quota-meta">Wali: ' + quotaEscape(item.namaWali || "-") + ' · ID keluarga: ' + quotaEscape(item.idAkun) + '<br>' +
+        'Estimasi sisa durasi: <strong>' + Number(item.sisaMenit).toLocaleString("id-ID") + ' menit</strong> · Saldo bersama keluarga: <strong>' + quotaFormatRupiah(item.saldoKeluarga) + '</strong><br>Perhitungan menit memakai tarif aktif siswa ini.</div></div>' +
+        '<div class="quota-actions">' +
+        (waUrl ? '<a class="quota-button" style="text-decoration:none" target="_blank" rel="noopener" href="' + waUrl + '">WhatsApp wali</a>' : '<button class="quota-button secondary" type="button" disabled>Nomor WA belum tersedia</button>') +
+        '</div></article>';
+    }).join("");
+  }
+
+  async function quotaLoadData(sessionToken) {
+    const list = document.getElementById("quotaAlertList");
+    if (!list) return;
+    list.innerHTML = '<div class="quota-empty">Memuat data kuota belajar...</div>';
+    try {
+      const url = API_URL + "?action=adminGetQuotaAlerts&sessionToken=" + encodeURIComponent(sessionToken) + "&_=" + Date.now();
+      const response = await fetch(url, {method:"GET", cache:"no-store", redirect:"follow"});
+      if (!response.ok) throw new Error("Server tidak merespons dengan baik.");
+      const result = await response.json();
+      if (!result || result.success !== true || !Array.isArray(result.items)) {
+        throw new Error(result && result.message ? result.message : "Data peringatan kuota tidak valid.");
+      }
+      quotaAlertItems = result.items;
+      quotaRender();
+    } catch (error) {
+      list.innerHTML = '<div class="quota-empty">Data kuota belum dapat dimuat. ' + quotaEscape(error.message || "Periksa koneksi dan deployment Apps Script.") + '</div>';
+    }
+  }
+
+  function quotaInitControls(sessionToken) {
+    const thresholds = quotaGetThresholds();
+    document.getElementById("quotaLowThreshold").value = thresholds.low;
+    document.getElementById("quotaCriticalThreshold").value = thresholds.critical;
+    document.getElementById("saveQuotaSettingsBtn").addEventListener("click", function() {
+      const low = Math.max(1, Math.floor(Number(document.getElementById("quotaLowThreshold").value) || 180));
+      const critical = Math.max(0, Math.floor(Number(document.getElementById("quotaCriticalThreshold").value) || 0));
+      if (critical > low) {
+        document.getElementById("quotaSettingsMessage").textContent = "Ambang kritis harus lebih kecil atau sama dengan ambang menipis.";
+        return;
+      }
+      localStorage.setItem(QUOTA_SETTINGS_KEY, JSON.stringify({low:low, critical:critical}));
+      document.getElementById("quotaSettingsMessage").textContent = "Ambang peringatan tersimpan pada browser ini.";
+      quotaRender();
+    });
+    document.getElementById("refreshQuotaBtn").addEventListener("click", function() {
+      quotaLoadData(sessionToken);
+    });
+  }
+
+  function goToLogin() {
+    try { sessionStorage.removeItem("suryantaraAuth"); } catch (e) {}
+    window.location.replace(LOGIN_URL);
+  }
+
+  async function protectAdminDashboard() {
+    let auth = null;
+
+    try {
+      auth = JSON.parse(sessionStorage.getItem("suryantaraAuth") || "null");
+    } catch (e) {
+      auth = null;
+    }
+
+    if (!auth || auth.role !== "Admin" || !auth.sessionToken) {
+      goToLogin();
+      return;
+    }
+
+    // Pemeriksaan kedaluwarsa lokal hanya untuk mempercepat pengalihan.
+    // Keputusan akhir tetap dilakukan validateAdminSession_ di Apps Script.
+    if (auth.sessionExpiresAt) {
+      const expiry = new Date(auth.sessionExpiresAt).getTime();
+      if (!Number.isFinite(expiry) || expiry <= Date.now()) {
+        goToLogin();
+        return;
+      }
+    }
+
+    try {
+      const url = API_URL + "?action=validateAdminSession&sessionToken=" +
+        encodeURIComponent(auth.sessionToken) + "&_=" + Date.now();
+
+      const response = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        redirect: "follow"
+      });
+
+      if (!response.ok) throw new Error("Validasi sesi tidak berhasil.");
+
+      const result = await response.json();
+      if (!result || result.success !== true) {
+        goToLogin();
+        return;
+      }
+
+      document.documentElement.classList.remove("admin-auth-pending");
+      document.documentElement.classList.add("admin-auth-ready");
+      quotaInitControls(auth.sessionToken);
+      const quotaPanel = document.getElementById("quotaPanel");
+      const openQuotaMenu = document.getElementById("openQuotaMenu");
+      const closeQuotaBtn = document.getElementById("closeQuotaBtn");
+      if (openQuotaMenu && quotaPanel) {
+        openQuotaMenu.addEventListener("click", function(event) {
+          event.preventDefault();
+          quotaPanel.hidden = false;
+          quotaPanel.scrollIntoView({behavior:"smooth", block:"start"});
+          quotaLoadData(auth.sessionToken);
+        });
+      }
+      if (closeQuotaBtn && quotaPanel) {
+        closeQuotaBtn.addEventListener("click", function() {
+          quotaPanel.hidden = true;
+          document.getElementById("openQuotaMenu").focus();
+        });
+      }
+    } catch (error) {
+      // Fail closed: jika server tidak dapat memvalidasi, dashboard tetap terkunci.
+      document.documentElement.classList.remove("admin-auth-pending");
+      document.documentElement.classList.add("admin-auth-pending");
+      document.body.innerHTML =
+        '<main style="max-width:560px;margin:12vh auto;padding:28px;font-family:Arial,sans-serif;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:16px;color:#172033">' +
+        '<h2 style="color:#0b1f3a">Dashboard belum dapat dibuka</h2>' +
+        '<p>Sesi Admin belum dapat diverifikasi. Periksa koneksi internet atau deployment Apps Script, lalu coba login kembali.</p>' +
+        '<a href="' + LOGIN_URL + '" style="display:inline-block;margin-top:12px;padding:11px 18px;border-radius:9px;background:#0b1f3a;color:#fff;text-decoration:none;font-weight:700">Kembali ke Login</a>' +
+        '</main>';
+      document.documentElement.classList.remove("admin-auth-pending");
+      document.documentElement.classList.add("admin-auth-ready");
+    }
+  }
+
+  protectAdminDashboard();
+})();
+</script>
+
+</body>
+</html>
