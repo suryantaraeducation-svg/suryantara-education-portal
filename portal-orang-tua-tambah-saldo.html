@@ -3416,33 +3416,55 @@ function renderFamilyFinance(){
     const pdfModalButton=document.getElementById("downloadFinancePdfModal");
     if(!balanceEl || !body) return;
 
-    const balance=familyBalanceData && familyBalanceData.success
-        ? Math.max(0,Number(familyBalanceData.saldo||0)) : 0;
+// Mengambil saldo keluarga sesuai nilai sebenarnya,
+// termasuk saldo negatif.
+const balance = familyBalanceData && familyBalanceData.success
+    ? (Number.isFinite(Number(familyBalanceData.saldo))
+        ? Number(familyBalanceData.saldo)
+        : 0)
+    : 0;
 
-    // Estimasi kuota menggunakan rata-rata tarif per menit seluruh siswa Aktif.
-    // Rumus lama dipertahankan agar hasil menit tidak berubah.
-    const activeStudents=(Array.isArray(students)?students:[]).filter(student=>
-        String(student.status||"").trim().toLowerCase()==="aktif"
-    );
-    const activeTariffs=activeStudents.map(student=>Number(student.tarifPerMenit||0));
-    const allActiveTariffsAvailable=activeStudents.length>0 &&
-        activeTariffs.every(rate=>Number.isFinite(rate) && rate>0);
-    const averageTariffPerMinute=allActiveTariffsAvailable
-        ? activeTariffs.reduce((total,rate)=>total+rate,0)/activeTariffs.length
-        : 0;
-    const quotaMinutes=averageTariffPerMinute>0
-        ? Math.floor(balance/averageTariffPerMinute)
-        : 0;
+// Saldo negatif tidak boleh menghasilkan kuota belajar negatif.
+const availableBalance = Math.max(0, balance);
 
-    // Persentase visual dihitung dari saldo tersisa dibanding saldo tersisa
-    // ditambah seluruh debit yang tercatat di buku transaksi keluarga.
-    // Ini memakai data transaksi yang sudah dimuat; tidak menambah endpoint.
-    const rows=Array.isArray(familyTransactionsData)?familyTransactionsData:[];
-    const totalDebit=rows.reduce((sum,item)=>sum+Math.max(0,Number(item.debit||0)),0);
-    const totalFundsTracked=balance+totalDebit;
-    const remainingPercent=totalFundsTracked>0
-        ? Math.max(0,Math.min(100,(balance/totalFundsTracked)*100))
-        : 0;
+// Estimasi kuota menggunakan rata-rata tarif per menit seluruh siswa Aktif.
+const activeStudents = (Array.isArray(students) ? students : []).filter(student =>
+    String(student.status || "").trim().toLowerCase() === "aktif"
+);
+
+const activeTariffs = activeStudents.map(student =>
+    Number(student.tarifPerMenit || 0)
+);
+
+const allActiveTariffsAvailable = activeStudents.length > 0 &&
+    activeTariffs.every(rate => Number.isFinite(rate) && rate > 0);
+
+const averageTariffPerMinute = allActiveTariffsAvailable
+    ? activeTariffs.reduce((total, rate) => total + rate, 0) / activeTariffs.length
+    : 0;
+
+const quotaMinutes = averageTariffPerMinute > 0
+    ? Math.floor(availableBalance / averageTariffPerMinute)
+    : 0;
+
+// Perhitungan persentase progres kuota.
+const rows = Array.isArray(familyTransactionsData)
+    ? familyTransactionsData
+    : [];
+
+const totalDebit = rows.reduce(
+    (sum, item) => sum + Math.max(0, Number(item.debit || 0)),
+    0
+);
+
+const totalFundsTracked = availableBalance + totalDebit;
+
+const remainingPercent = totalFundsTracked > 0
+    ? Math.max(0, Math.min(100,
+        (availableBalance / totalFundsTracked) * 100
+      ))
+    : 0;
+
 
     if(familyBalanceData && familyBalanceData.success){
         if(amountEl) amountEl.textContent=`Sisa saldo: ${formatRupiah(balance)}`;
