@@ -81,8 +81,10 @@ html.admin-auth-ready body{visibility:visible}
   let quotaAlertItems = [];
 
   function quotaFormatRupiah(value) {
-    return new Intl.NumberFormat("id-ID", {style:"currency", currency:"IDR", maximumFractionDigits:0}).format(Number(value) || 0);
-  }
+  const nominal = Number(value) || 0;
+  const tanda = nominal < 0 ? "-" : "";
+  return tanda + "Rp " + Math.abs(nominal).toLocaleString("id-ID");
+}
 
   function quotaEscape(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch) {
@@ -115,35 +117,41 @@ html.admin-auth-ready body{visibility:visible}
       const critical = item.sisaMenit <= thresholds.critical;
       const statusText = critical ? "KRITIS" : "MENIPIS";
       const statusClass = critical ? "critical" : "low";
-      const message = [
-        "Assalamu'alaikum Warahmatullahi Wabarakatuh.",
-        "",
-        "Semoga Bapak/Ibu senantiasa diberikan kesehatan dan keberkahan, serta Ananda selalu bersemangat dalam menjalani kegiatan belajarnya.",
-        "",
-        "Bapak/Ibu yang kami hormati,",
-        "",
-        "Melalui pesan ini, kami ingin menyampaikan informasi mengenai perkembangan kuota belajar Ananda di Suryantara Education. Berdasarkan catatan administrasi kami, kuota belajar keluarga saat ini sudah mulai menipis, dengan rincian:",
-        "",
-        "- Sisa durasi belajar (estimasi): " + item.sisaMenit + " menit",
-        "- Sisa saldo keluarga: " + quotaFormatRupiah(item.saldoKeluarga),
-        "",
-        "Estimasi durasi dihitung berdasarkan tarif kesepakatan aktif Ananda, sedangkan saldo merupakan saldo bersama keluarga.",
-        "",
-        "Sehubungan dengan hal tersebut, kami mengimbau Bapak/Ibu untuk dapat memperbarui kuota belajar Ananda agar kegiatan pembelajaran pada periode berikutnya dapat terus berjalan dengan lancar.",
-        "",
-        "Bapak/Ibu, kami percaya bahwa keberhasilan belajar Ananda tidak hanya ditentukan oleh siswa dan guru, tetapi juga oleh keterlibatan serta dukungan penuh dari orang tua dalam setiap usaha dan proses belajarnya.",
-        "",
-        "Oleh karena itu, kami berharap Bapak/Ibu dapat senantiasa memantau perkembangan belajar serta riwayat pembelajaran Ananda melalui portal orang tua yang telah kami sediakan:",
-        "",
-        "https://suryantaraeducation.my.id/login-orang-tua.html",
-        "",
-        "Terima kasih atas kepercayaan Bapak/Ibu kepada Suryantara Education dalam mendampingi perjalanan belajar Ananda.",
-        "",
-        "Wassalamu'alaikum Warahmatullahi Wabarakatuh.",
-        "",
-        "Suryantara Education",
-        "Belajar Hari Ini, Bersinar Esok Hari"
-      ].join("\\n");
+      
+const namaSiswa = item.namaSiswa || "Ananda";
+const sisaMenit = Number(item.sisaMenit) || 0;
+
+const waktuSekarang = new Date().getHours();
+const salamWaktu =
+  waktuSekarang >= 4 && waktuSekarang < 11 ? "Pagi" :
+  waktuSekarang >= 11 && waktuSekarang < 15 ? "Siang" :
+  waktuSekarang >= 15 && waktuSekarang < 18 ? "Sore" : "Malam";
+
+const statusKuota = sisaMenit <= 0
+  ? "sudah habis"
+  : "mulai menipis";
+
+const message = [
+  "Selamat " + salamWaktu + " Ayah/Bunda " + namaSiswa + ".",
+  "",
+  "Semoga Bapak/Ibu senantiasa diberikan kesehatan dan keberkahan, serta Ananda " + namaSiswa + " selalu bersemangat dalam belajarnya dan meraih prestasi tertinggi.",
+  "",
+  "Bapak/Ibu yang kami hormati,",
+  "",
+  "Melalui pesan ini, kami ingin menyampaikan informasi mengenai jumlah kuota belajar Ananda di Suryantara Education.",
+  "",
+  "Berdasarkan catatan administrasi kami, kuota belajar Ananda saat ini " + statusKuota + " dengan sisa kuota belajar sebesar " + sisaMenit.toLocaleString("id-ID") + " menit dan sisa saldo sebesar " + quotaFormatRupiah(item.saldoKeluarga) + ".",
+  "",
+  "Sehubungan dengan hal tersebut, kami mengharapkan agar Bapak/Ibu dapat memperbarui kuota belajar Ananda agar kegiatan pembelajaran pada periode berikutnya dapat berjalan dengan lancar. Pembaruan kuota belajar dapat dilakukan melalui portal orang tua maupun secara langsung melalui QRIS Suryantara Education.",
+  "",
+  "Bapak/Ibu, kami percaya bahwa keberhasilan belajar Ananda tidak hanya ditentukan oleh siswa dan guru, tetapi juga oleh keterlibatan serta dukungan penuh dari orang tua dalam setiap usaha dan proses belajarnya. Oleh sebab itu, kami berharap Bapak/Ibu dapat senantiasa memantau perkembangan belajar serta riwayat pembelajaran Ananda melalui portal orang tua yang telah kami sediakan.",
+  "",
+  "Terima kasih atas kepercayaan Bapak/Ibu kepada Suryantara Education dalam mendampingi perjalanan belajar Ananda.",
+  "",
+  "Suryantara Education",
+  "Belajar Hari Ini, Bersinar Esok Hari"
+].join("\n");
+
       const phone = String(item.whatsappWali || "").replace(/\D/g, "");
       const waPhone = phone.startsWith("0") ? "62" + phone.slice(1) : (phone.startsWith("62") ? phone : (phone ? "62" + phone : ""));
       const waUrl = waPhone ? "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(message) : "";
