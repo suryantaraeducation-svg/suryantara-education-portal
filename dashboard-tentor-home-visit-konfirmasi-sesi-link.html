@@ -160,7 +160,7 @@
 <footer class="footer"><strong>Suryantara Education</strong><span>Belajar Hari Ini, Bersinar Esok Hari · © 2026</span></footer>
 <script>
 "use strict";
-const API_URL="https://script.google.com/macros/s/AKfycbyJMViFLWpmuHeHj8qPntVDfwHzM1WakDjwY8UTOnrH14PHOZQFnw0E-tIGpz57KPtS/exec";
+const API_URL="https://script.google.com/macros/s/AKfycbyJMViFLWpmuHejH8QpntVDfwHzM1WakDjwY8UTOnrH14PHOZQFnw0E-tIGpz57KPtS/exec";
 const $=id=>document.getElementById(id);
 function getAuth(){try{const a=JSON.parse(sessionStorage.getItem("suryantaraAuth")||"null");return a&&a.role==="Tentor"&&a.username?a:null}catch(e){return null}}
 const auth=getAuth();
@@ -283,13 +283,15 @@ function mountExtraScheduleForm(){
   const target=$("scheduleList"); if(!target) return;
   const panel=document.createElement("section"); panel.id="extraSchedulePanel"; panel.className="card";
   panel.style.cssText="background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px";
-  panel.innerHTML=`<h3 style="margin:0 0 6px;color:var(--navy)">Buat Jadwal Tambahan</h3><p class="form-hint">Khusus sesi tambahan hari ini. Jadwal langsung aktif dan muncul di portal orang tua.</p><form id="extraScheduleForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px"><select id="extraStudent" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><option value="">Pilih siswa binaan</option></select><input id="extraStart" type="time" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><input id="extraEnd" type="time" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><button class="btn btn-primary" type="submit">+ Simpan Jadwal Tambahan</button></form><div id="extraScheduleMessage" class="form-hint" style="margin-top:8px" role="status"></div>`;
+  panel.innerHTML=`<h3 style="margin:0 0 6px;color:var(--navy)">Buat Jadwal Tambahan</h3><p class="form-hint">Khusus sesi tambahan hari ini. Pilih Online jika menggunakan Google Meet; jika tidak, pilih Home Visit.</p><form id="extraScheduleForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px"><select id="extraStudent" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><option value="">Pilih siswa binaan</option></select><input id="extraStart" type="time" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><input id="extraEnd" type="time" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><select id="extraMethod" required style="padding:11px;border:1px solid var(--line);border-radius:9px"><option value="HOME_VISIT">Home Visit</option><option value="ONLINE">Online — Google Meet</option></select><input id="extraMeetLink" type="url" placeholder="Link Google Meet (wajib untuk Online)" style="padding:11px;border:1px solid var(--line);border-radius:9px;display:none"><button class="btn btn-primary" type="submit">+ Simpan Jadwal Tambahan</button></form><div id="extraScheduleMessage" class="form-hint" style="margin-top:8px" role="status"></div>`;
   target.parentNode.insertBefore(panel,target);
   const select=$("extraStudent");
   const unique=new Map(); schedules.forEach(s=>{const id=String(s.idSiswa||"").trim(); if(id&&!unique.has(id)) unique.set(id,String(s.student||"Siswa"));});
   [...unique.entries()].forEach(([id,name])=>{const o=document.createElement("option");o.value=id;o.textContent=name;select.appendChild(o)});
+  const methodSelect=$("extraMethod"),meetInput=$("extraMeetLink");
+  methodSelect.addEventListener("change",()=>{const online=methodSelect.value==="ONLINE";meetInput.style.display=online?"block":"none";meetInput.required=online;if(!online)meetInput.value="";});
   $("extraScheduleForm").addEventListener("submit",async e=>{e.preventDefault();const msg=$("extraScheduleMessage"),btn=e.submitter;btn.disabled=true;msg.textContent="Menyimpan jadwal...";
-    try{const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"createTutorExtraSchedule",sessionToken:auth.sessionToken,data:{idSiswa:select.value,tanggal:todayKey(),jamMulai:$("extraStart").value,jamSelesai:$("extraEnd").value}})});const result=await response.json();if(!response.ok||result.success!==true)throw new Error(result.message||"Jadwal tambahan gagal dibuat.");msg.textContent=result.message;$("extraScheduleForm").reset();await loadSchedules();}
+    try{const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"createTutorExtraSchedule",sessionToken:auth.sessionToken,data:{idSiswa:select.value,tanggal:todayKey(),jamMulai:$("extraStart").value,jamSelesai:$("extraEnd").value,metodePembelajaran:methodSelect.value,meetLink:meetInput.value.trim()}})});const result=await response.json();if(!response.ok||result.success!==true)throw new Error(result.message||"Jadwal tambahan gagal dibuat.");msg.textContent=result.message;$("extraScheduleForm").reset();await loadSchedules();}
     catch(err){msg.textContent=err.message||"Terjadi kesalahan.";}finally{btn.disabled=false;}
   });
 }
