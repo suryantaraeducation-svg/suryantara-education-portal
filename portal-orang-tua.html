@@ -3563,19 +3563,17 @@ function financeReportSelection(){
     // Urutkan kronologis. Indeks asal menjaga urutan transaksi pada tanggal yang sama.
     all.sort((a,b)=>a._date-b._date || a._originalIndex-b._originalIndex);
 
-    // Batas 30 dihitung khusus dari transaksi debit Pemakaian Les.
-    // Debit lain (misalnya penyesuaian saldo) tidak boleh menggeser
-    // batas periode laporan pemakaian les.
-    const debitRows=all.filter(item=>
-        item._debit>0 &&
-        String(item.jenisTransaksi||"").trim().toLowerCase()==="pemakaian les"
-    );
+    const debitRows=all.filter(item=>item._debit>0);
     const latestThirty=debitRows.slice(-30);
 
     // Batas laporan harus memakai posisi transaksi, bukan tanggal saja.
     // Dengan demikian, beberapa transaksi pada tanggal yang sama tetap
     // dapat dipisahkan secara akurat berdasarkan urutan pencatatannya.
-    const boundary=latestThirty.length
+    // Jika jumlah debit pemakaian les kurang dari 30, tampilkan seluruh
+    // transaksi yang tersedia, termasuk kredit/top-up awal keluarga.
+    // Jika sudah 30 atau lebih, mulai dari debit pemakaian les tertua
+    // dalam kelompok 30 transaksi terbaru.
+    const boundary=debitRows.length>=30
         ? latestThirty[0]
         : (all[0]||null);
     const cutoffDate=boundary ? boundary._date : null;
