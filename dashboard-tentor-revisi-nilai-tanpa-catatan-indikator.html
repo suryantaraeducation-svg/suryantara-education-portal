@@ -53,7 +53,20 @@
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:21px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px #10254206;min-width:0}.stat-icon{width:42px;height:42px;border-radius:13px;background:#edf2f8;color:var(--navy);display:grid;place-items:center;flex:none}.stat-icon.gold{background:#fff5dc;color:#946c17}.stat-icon svg{width:22px;height:22px}.stat-label{font-size:12px;color:var(--muted);margin:0 0 5px}.stat-value{font-size:27px;font-weight:800;color:var(--navy);line-height:1;margin:0}
 .panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:22px;box-shadow:0 5px 20px #10254208;margin-bottom:19px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.panel-head h2{font-size:21px;margin:0 0 5px;color:var(--navy)}.panel-head p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.date-pill{background:#fff3d5;color:#73551a;border-radius:999px;padding:9px 12px;font-size:11px;font-weight:800;white-space:nowrap}
 .schedule-list{display:flex;flex-direction:column;gap:12px}.schedule{border:1px solid var(--line);background:#fbfcfe;border-radius:15px;padding:15px;display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:center}.time{border-right:1px solid #e0e6ed;padding-right:12px}.time strong{display:block;color:var(--navy);font-size:18px}.time span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.student{font-size:16px;font-weight:800;color:var(--navy);margin:0 0 5px;overflow-wrap:anywhere}.program{font-size:13px;color:var(--muted);margin:0;line-height:1.5}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.chip{display:inline-flex;background:#edf2f7;color:#45566c;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700}
-.actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e8edf2}.btn{border:0;border-radius:10px;min-height:42px;padding:11px 14px;font-size:13px;font-weight:800;display:inline-flex;justify-content:center;align-items:center;gap:8px;text-decoration:none}.btn svg{width:17px;height:17px;flex:none}.btn-primary{background:var(--navy);color:#fff;flex:1}.btn-remind{background:#e8f7ee;color:#176b40;border:1px solid #bde5cc;flex:1}.btn-primary:hover{background:var(--navy2)}.btn-meet{background:#e9f5ee;color:var(--green);border:1px solid #c8e7d5;flex:1}.btn-meet:hover{background:#d9efe2}.btn-meet:disabled{background:#edf0f4;color:#8490a0;border-color:#e2e6ec;cursor:not-allowed}.btn-done{background:#e8f5ed;color:var(--green);cursor:default}
+.actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e8edf2}.btn{border:0;border-radius:10px;min-height:42px;padding:11px 14px;font-size:13px;font-weight:800;display:inline-flex;justify-content:center;align-items:center;gap:8px;text-decoration:none}.btn svg{width:17px;height:17px;flex:none}.btn-primary{background:var(--navy);color:#fff;flex:1}.btn-remind{background:#e8f7ee;color:#176b40;border:1px solid #bde5cc;flex:1}.btn-primary:hover{background:var(--navy2)}.btn-meet{background:#e9f5ee;color:var(--green);border:1px solid #c8e7d5;flex:1}.btn-meet:hover{background:#d9efe2}.btn-meet:disabled{background:#edf0f4;color:#8490a0;border-color:#e2e6ec;cursor:not-allowed}.btn-done{background:#e8f5ed;color:var(--green);cursor:default}.btn-cancel-session {
+  background: #fff1f1;
+  color: #b42318;
+  border: 1px solid #f0b4b0;
+}
+
+.btn-cancel-session:hover {
+  background: #fee2e2;
+}
+
+.btn-cancel-session:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
 .empty{border:1px dashed #ccd6e1;border-radius:14px;background:#f9fbfd;text-align:center;padding:28px 18px;color:var(--muted);font-size:13px;line-height:1.6}.empty strong{display:block;color:var(--navy);font-size:15px;margin-bottom:4px}
 .history{display:none;scroll-margin-top:90px}.history.active{display:block}.history-info{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0 21px}.info-box{background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}.info-box span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.info-box strong{display:block;color:var(--navy);font-size:12px;line-height:1.45;overflow-wrap:anywhere}.form{display:grid;gap:15px}.field label{display:block;font-size:13px;font-weight:800;color:var(--navy);margin-bottom:7px}.field input,.field textarea{width:100%;border:1px solid #d7dfe8;border-radius:10px;padding:12px 13px;color:var(--ink);background:#fff;outline:none;font-size:14px}.field textarea{min-height:95px;resize:vertical;line-height:1.55}.field input:focus,.field textarea:focus{border-color:#456b91;box-shadow:0 0 0 3px #173e6712}.form-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}.btn-cancel{background:#eef1f5;color:#344054}.message{display:none;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:13px}.success{background:#eaf7ef;border:1px solid #b9e2c7;color:#176b35}.error{background:#fff1f1;border:1px solid #efb4b4;color:#a12828}.footer{max-width:1180px;margin:auto;padding:0 22px 24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer strong{color:var(--navy)}
 @media(min-width:850px){.schedule{grid-template-columns:100px minmax(0,1fr)}.actions{grid-column:2;grid-row:1;align-self:center;justify-content:flex-end;border-top:0;padding-top:0}.btn-primary,.btn-meet{flex:0 0 auto;min-width:150px}}
@@ -375,7 +388,7 @@ async function loadSchedules() {
 }
 function render(items,dateKeyForItems=todayKey()){const list=$("scheduleList");list.innerHTML="";if(!items.length){list.innerHTML='<div class="empty"><strong>Belum ada jadwal pada tanggal ini</strong>Jadwal mengajar aktif akan muncul otomatis di sini.</div>';updatePending();return}
 items.forEach(s=>{const start=String(field(s,["start","jamMulai","jam_mulai"],"—")),end=String(field(s,["end","jamSelesai","jam_selesai"],"")),student=String(field(s,["student","namaSiswa","name"],"Siswa")),prog=program(s),time=end?`${start} – ${end}`:start,duration=durMins(start,end),id=String(field(s,["id","idJadwal","id_jadwal"],""));const item=document.createElement("article");item.className="schedule";
-Object.assign(item.dataset,{id,idSiswa:String(field(s,["idSiswa","studentId","id_siswa"],"")),student,program:prog,tutor:String(field(s,["tutor","namaTutor","teacher"],tutorName())),time,duration:String(duration),date:dateKeyForItems,start,end,learningType:String(field(s,["learningType","jenisBelajar"],"Online"))});
+Object.assign(item.dataset,{id,idSiswa:String(field(s,["idSiswa","studentId","id_siswa"],"")),student,program:prog,tutor:String(field(s,["tutor","namaTutor","teacher"],tutorName())),time,duration:String(duration),date:dateKeyForItems,start,end,learningType:String(field(s,["learningType","jenisBelajar"],"Online")),scheduleType: String(field(s, ["scheduleType", "jenisJadwal"], "Rutin"))});
 // Identitas asli sesi untuk proses konfirmasi dan riwayat.
 item.dataset.idJadwal = String(
   field(s, ["idJadwal"], String(id).startsWith("REQ-") ? "" : id)
@@ -451,7 +464,14 @@ if (permintaan) {
   `;
 }
                   const isHomeVisit=String(field(s,["learningType"],"Online")).trim().toLowerCase()==="home visit";
-item.innerHTML=`<div class="time"><strong>${esc(start)}</strong><span>${esc(durText(duration))}</span></div><div><p class="student">${esc(student)}</p><p class="program">${esc(prog)}</p><div class="chips"><span class="chip">${esc(time)}</span><span class="chip">${esc(tutorName())}</span><span class="chip">${isHomeVisit?"Home Visit":"Online"}</span>${String(s.scheduleType||"").toLowerCase()==="tambahan"?'<span class="chip">Jadwal Tambahan</span>':""}</div></div>${permintaanHTML}<div class="actions"><button type="button" class="btn btn-primary history-open">Isi Riwayat</button><button type="button" class="btn btn-remind remind-parent">Ingatkan Orang Tua via WhatsApp</button>${isHomeVisit?'<span class="chip">Tanpa konfirmasi Meet</span>':`<button type="button" class="btn btn-meet meet-open" ${ready?"":"disabled"}>${ready?"▶ Mulai Google Meet":link?"Meet belum dimulai":"Tautan Meet belum tersedia"}</button>`}</div>`;item.querySelector(".history-open").addEventListener("click",()=>openHistory(item));
+item.innerHTML=`<div class="time"><strong>${esc(start)}</strong><span>${esc(durText(duration))}</span></div><div><p class="student">${esc(student)}</p><p class="program">${esc(prog)}</p><div class="chips"><span class="chip">${esc(time)}</span><span class="chip">${esc(tutorName())}</span><span class="chip">${isHomeVisit?"Home Visit":"Online"}</span>${String(s.scheduleType||"").toLowerCase()==="tambahan"?'<span class="chip">Jadwal Tambahan</span>':""}</div></div>${permintaanHTML}
+<div class="actions">
+  <button type="button" class="btn btn-primary history-open">Isi Riwayat</button>
+  <button type="button" class="btn btn-cancel-session cancel-session">✕ Batalkan Sesi</button>
+  <button type="button" class="btn btn-remind remind-parent">Ingatkan Orang Tua via WhatsApp</button>${isHomeVisit?'<span class="chip">Tanpa konfirmasi Meet</span>':`<button type="button" class="btn btn-meet meet-open" ${ready?"":"disabled"}>${ready?"▶ Mulai Google Meet":link?"Meet belum dimulai":"Tautan Meet belum tersedia"}</button>`}</div>`;item.querySelector(".history-open").addEventListener("click",()=>openHistory(item));item.querySelector(".cancel-session").addEventListener(
+  "click",
+  () => cancelTutorLesson(item)
+);
                   const tombolSetujui = item.querySelector(".request-approve");
 const tombolTolak = item.querySelector(".request-reject");
 
@@ -461,6 +481,86 @@ if (tombolSetujui && permintaan) {
       permintaan,
       "Disetujui"
     );
+    
+async function cancelTutorLesson(item) {
+
+  if (!item) return;
+
+  const nama = item.dataset.student;
+  const tanggal = item.dataset.date;
+  const jam = item.dataset.time;
+
+  const tanggalText = formatDate(tanggal);
+
+  const yakin = confirm(
+    `Batalkan sesi pembelajaran berikut?\n\n` +
+    `Siswa: ${nama}\n` +
+    `Tanggal: ${tanggalText}\n` +
+    `Waktu: ${jam}\n\n` +
+    `Pembatalan tidak memerlukan persetujuan orang tua.`
+  );
+
+  if (!yakin) return;
+
+  const alasan = prompt(
+    "Tuliskan alasan pembatalan sesi:",
+    ""
+  );
+
+  if (alasan === null) return;
+
+  if (!alasan.trim()) {
+    alert("Alasan pembatalan wajib diisi.");
+    return;
+  }
+
+  const button = item.querySelector(".cancel-session");
+  button.disabled = true;
+  button.textContent = "Memproses...";
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "cancelTutorLesson",
+        sessionToken: auth.sessionToken,
+        data: {
+          idSiswa: item.dataset.idSiswa,
+          idJadwal: item.dataset.idJadwal,
+          idPermintaan: item.dataset.idPermintaan,
+          tanggal: item.dataset.date,
+          jamMulai: item.dataset.start,
+          jamSelesai: item.dataset.end,
+          alasan: alasan.trim()
+        }
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result || result.success !== true) {
+      throw new Error(
+        result?.message || "Pembatalan sesi gagal diproses."
+      );
+    }
+
+    alert("Sesi berhasil dibatalkan.");
+
+    await loadSchedules();
+
+  } catch (error) {
+
+    alert(error.message || "Terjadi kesalahan saat membatalkan sesi.");
+
+    button.disabled = false;
+    button.textContent = "✕ Batalkan Sesi";
+  }
+}
+
   });
 }
 
