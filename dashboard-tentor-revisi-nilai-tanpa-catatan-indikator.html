@@ -481,86 +481,6 @@ if (tombolSetujui && permintaan) {
       permintaan,
       "Disetujui"
     );
-    
-async function cancelTutorLesson(item) {
-
-  if (!item) return;
-
-  const nama = item.dataset.student;
-  const tanggal = item.dataset.date;
-  const jam = item.dataset.time;
-
-  const tanggalText = formatDate(tanggal);
-
-  const yakin = confirm(
-    `Batalkan sesi pembelajaran berikut?\n\n` +
-    `Siswa: ${nama}\n` +
-    `Tanggal: ${tanggalText}\n` +
-    `Waktu: ${jam}\n\n` +
-    `Pembatalan tidak memerlukan persetujuan orang tua.`
-  );
-
-  if (!yakin) return;
-
-  const alasan = prompt(
-    "Tuliskan alasan pembatalan sesi:",
-    ""
-  );
-
-  if (alasan === null) return;
-
-  if (!alasan.trim()) {
-    alert("Alasan pembatalan wajib diisi.");
-    return;
-  }
-
-  const button = item.querySelector(".cancel-session");
-  button.disabled = true;
-  button.textContent = "Memproses...";
-
-  try {
-
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify({
-        action: "cancelTutorLesson",
-        sessionToken: auth.sessionToken,
-        data: {
-          idSiswa: item.dataset.idSiswa,
-          idJadwal: item.dataset.idJadwal,
-          idPermintaan: item.dataset.idPermintaan,
-          tanggal: item.dataset.date,
-          jamMulai: item.dataset.start,
-          jamSelesai: item.dataset.end,
-          alasan: alasan.trim()
-        }
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result || result.success !== true) {
-      throw new Error(
-        result?.message || "Pembatalan sesi gagal diproses."
-      );
-    }
-
-    alert("Sesi berhasil dibatalkan.");
-
-    await loadSchedules();
-
-  } catch (error) {
-
-    alert(error.message || "Terjadi kesalahan saat membatalkan sesi.");
-
-    button.disabled = false;
-    button.textContent = "✕ Batalkan Sesi";
-  }
-}
-
   });
 }
 
@@ -638,6 +558,85 @@ if (ready && mb) {
 
                   
                   list.appendChild(item)});updatePending();restoreDone();setIntervalMeet()}
+
+async function cancelTutorLesson(item) {
+
+  if (!item) return;
+
+  const nama = item.dataset.student;
+  const tanggal = item.dataset.date;
+  const jam = item.dataset.time;
+
+  const tanggalText = formatDate(tanggal);
+
+  const yakin = confirm(
+    `Batalkan sesi pembelajaran berikut?\n\n` +
+    `Siswa: ${nama}\n` +
+    `Tanggal: ${tanggalText}\n` +
+    `Waktu: ${jam}\n\n` +
+    `Pembatalan tidak memerlukan persetujuan orang tua.`
+  );
+
+  if (!yakin) return;
+
+  const alasan = prompt(
+    "Tuliskan alasan pembatalan sesi:",
+    ""
+  );
+
+  if (alasan === null) return;
+
+  if (!alasan.trim()) {
+    alert("Alasan pembatalan wajib diisi.");
+    return;
+  }
+
+  const button = item.querySelector(".cancel-session");
+  button.disabled = true;
+  button.textContent = "Memproses...";
+
+  try {
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "cancelTutorLesson",
+        sessionToken: auth.sessionToken,
+        data: {
+          idSiswa: item.dataset.idSiswa,
+          idJadwal: item.dataset.idJadwal,
+          idPermintaan: item.dataset.idPermintaan,
+          tanggal: item.dataset.date,
+          jamMulai: item.dataset.start,
+          jamSelesai: item.dataset.end,
+          alasan: alasan.trim()
+        }
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result || result.success !== true) {
+      throw new Error(
+        result?.message || "Pembatalan sesi gagal diproses."
+      );
+    }
+
+    alert("Sesi berhasil dibatalkan.");
+
+    await loadSchedules();
+
+  } catch (error) {
+
+    alert(error.message || "Terjadi kesalahan saat membatalkan sesi.");
+
+    button.disabled = false;
+    button.textContent = "✕ Batalkan Sesi";
+  }
+}  
 function dayIndex(value){const v=String(value||"").trim().toLowerCase();return days.findIndex(d=>d.toLowerCase()===v)}
 function dateKeyForDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 function normalizeRequestDate(value){
@@ -743,6 +742,16 @@ function normalizeHistoryDate(value) {
   return Number.isNaN(parsed.getTime())
     ? ""
     : dateKeyForDate(parsed);
+}
+
+function normalizeHistoryTime(value) {
+  return String(value || "")
+    .trim()
+    .replace(/[–—]/g, "-")
+    .replace(/\s+/g, "")
+    .replace(/(\d{1,2}):(\d{2})/g, (_, h, m) =>
+      `${String(Number(h)).padStart(2, "0")}:${m}`
+    );
 }
 
 function completedOn(key) {
@@ -940,22 +949,33 @@ function hideMessages(){$("successMessage").style.display="none";$("errorMessage
 function showMessage(id,text){$(id).textContent=text;$(id).style.display="block"}
 $("cancelHistory").addEventListener("click",()=>{$("historyCard").classList.remove("active");$("historyForm").reset();currentItem=null;hideMessages()});
 
+
 function restoreDone() {
   document.querySelectorAll(".schedule").forEach(item => {
 
     const done = tutorHistories.some(history =>
       String(history.idSiswa || "").trim() ===
         String(item.dataset.idSiswa || "").trim() &&
-      normalizeHistoryDate(history.date) === item.dataset.date
+
+      normalizeHistoryDate(history.date) ===
+        item.dataset.date &&
+
+      normalizeHistoryTime(history.time) ===
+        normalizeHistoryTime(item.dataset.time)
     );
 
     if (done) {
       const button = item.querySelector(".history-open");
+      const cancelButton = item.querySelector(".cancel-session");
 
       if (button) {
         button.textContent = "✓ Riwayat tersimpan";
         button.classList.add("btn-done");
         button.disabled = true;
+      }
+
+      if (cancelButton) {
+        cancelButton.remove();
       }
     }
   });
@@ -963,6 +983,7 @@ function restoreDone() {
   updatePending();
 }
 
+  
 function setIntervalMeet(){document.querySelectorAll(".schedule").forEach(item=>{const s=schedules.find(x=>String(field(x,["id","idJadwal","id_jadwal"],""))===item.dataset.id&&item.dataset.id);if(!s)return;const b=item.querySelector(".meet-open"),link=meetLink(s),ready=Boolean(link&&meetIsOpen(s));if(!b)return;b.disabled=!ready;b.textContent=ready?"▶ Mulai Google Meet":link?"Meet belum dimulai":"Tautan Meet belum tersedia"})}
 async function sendHistory(data){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"addHistory",sessionToken:auth.sessionToken,data})});try{const d=await r.json();if(d&&d.success===false)throw new Error(d.message||"Riwayat gagal disimpan");return d}catch(e){if(e instanceof SyntaxError)return {success:true};throw e}}
 $("historyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentItem)return;hideMessages();const button=$("saveHistoryButton");button.disabled=true;button.textContent="Menyimpan...";const i=currentItem;
