@@ -3559,7 +3559,7 @@ function getFinanceTransactionDescription(item){
 
     // Ambil tanggal sesi dari keterangan transaksi baru.
     const match = original.match(
-        /^Pemakaian les\s+(\d{4}-\d{2}-\d{2})$/i
+    /^Pemakaian les\s+(?:tanggal\s+)?(\d{4}-\d{2}-\d{2})$/i
     );
 
     // Transaksi lama tetap menggunakan tanggal transaksi sebagai fallback.
