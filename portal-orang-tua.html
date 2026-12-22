@@ -3543,21 +3543,41 @@ function formatFinanceDate(value){
 // Keterangan khusus transaksi debit pemakaian les: gunakan tanggal sesi
 // yang tersimpan pada transaksi, bukan ID riwayat sebagai keterangan.
 function getFinanceTransactionDescription(item){
-    const original=String(item.keterangan||item.jenisTransaksi||"Transaksi").trim();
-    const jenis=String(item.jenisTransaksi||"").trim().toLowerCase();
-    const debit=Math.max(0,Number(item.debit||0));
+    const original = String(
+        item.keterangan || item.jenisTransaksi || "Transaksi"
+    ).trim();
 
-    if(jenis!=="pemakaian les" || debit<=0) return original;
+    const jenis = String(
+        item.jenisTransaksi || ""
+    ).trim().toLowerCase();
 
-    const date=parseFinanceDateForReport(item.tanggal);
-    if(!date) return original;
+    const debit = Math.max(0, Number(item.debit || 0));
 
-    const tanggalLengkap=date.toLocaleDateString("id-ID",{
-        weekday:"long",day:"2-digit",month:"long",year:"numeric"
+    if (jenis !== "pemakaian les" || debit <= 0) {
+        return original;
+    }
+
+    // Ambil tanggal sesi dari keterangan transaksi baru.
+    const match = original.match(
+        /^Pemakaian les\s+(\d{4}-\d{2}-\d{2})$/i
+    );
+
+    // Transaksi lama tetap menggunakan tanggal transaksi sebagai fallback.
+    const tanggalSumber = match ? match[1] : item.tanggal;
+
+    const date = parseFinanceDateForReport(tanggalSumber);
+
+    if (!date) return original;
+
+    const tanggalLengkap = date.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
     });
+
     return `Pemakaian les ${tanggalLengkap}`;
 }
-
 function renderFamilyFinance(){
     const balanceEl=document.getElementById("familyBalanceValue");
     const noteEl=document.getElementById("familyBalanceNote");
