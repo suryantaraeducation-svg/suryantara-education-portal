@@ -3557,13 +3557,22 @@ function getFinanceTransactionDescription(item){
         return original;
     }
 
-    // Ambil tanggal sesi dari keterangan transaksi baru.
-    const match = original.match(
-    /^Pemakaian les\s+(?:tanggal\s+)?(\d{4}-\d{2}-\d{2})$/i
-    );
+    // Prioritas utama: tanggal sesi dari Konfirmasi_Pembelajaran.
+    let tanggalSumber = String(item.tanggalSesi || "").trim();
 
-    // Transaksi lama tetap menggunakan tanggal transaksi sebagai fallback.
-    const tanggalSumber = match ? match[1] : item.tanggal;
+    // Fallback untuk transaksi baru yang sudah menyimpan tanggal sesi.
+    if (!tanggalSumber) {
+        const match = original.match(
+            /^Pemakaian les\s+(?:tanggal\s+)?(\d{4}-\d{2}-\d{2})$/i
+        );
+
+        if (match) tanggalSumber = match[1];
+    }
+
+    // Fallback terakhir untuk transaksi yang belum memiliki data sesi.
+    if (!tanggalSumber) {
+        tanggalSumber = item.tanggal;
+    }
 
     const date = parseFinanceDateForReport(tanggalSumber);
 
