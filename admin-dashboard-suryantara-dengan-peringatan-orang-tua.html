@@ -73,7 +73,7 @@ html.admin-auth-ready body{visibility:visible}
   // Samakan URL ini dengan URL deployment Apps Script yang dipakai halaman login.
   const API_URL = "https://script.google.com/macros/s/AKfycbyJMViFLWpmuHeHj8qPntVDfwHzM1WakDjwY8UTOnrH14PHOZQFnw0E-tIGpz57KPtS/exec";
   const LOGIN_URL = "login.html";
-  const QUOTA_SETTINGS_KEY = "suryantaraQuotaAlertThresholds";
+  
   let quotaAlertItems = [];
 
   function quotaFormatRupiah(value) {
@@ -88,13 +88,7 @@ html.admin-auth-ready body{visibility:visible}
     });
   }
 
-  function quotaGetThresholds() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(QUOTA_SETTINGS_KEY) || "{}"); } catch (e) {}
-    const low = Math.max(1, Number(saved.low) || 180);
-    const critical = Math.max(0, Number(saved.critical) || 60);
-    return {low:low, critical:Math.min(critical, low)};
-  }
+  
 
 function quotaRender() {
   const list = document.getElementById("quotaAlertList");
@@ -182,26 +176,7 @@ function quotaRender() {
     }
   }
 
-  function quotaInitControls(sessionToken) {
-    const thresholds = quotaGetThresholds();
-    document.getElementById("quotaLowThreshold").value = thresholds.low;
-    document.getElementById("quotaCriticalThreshold").value = thresholds.critical;
-    document.getElementById("saveQuotaSettingsBtn").addEventListener("click", function() {
-      const low = Math.max(1, Math.floor(Number(document.getElementById("quotaLowThreshold").value) || 180));
-      const critical = Math.max(0, Math.floor(Number(document.getElementById("quotaCriticalThreshold").value) || 0));
-      if (critical > low) {
-        document.getElementById("quotaSettingsMessage").textContent = "Ambang kritis harus lebih kecil atau sama dengan ambang menipis.";
-        return;
-      }
-      localStorage.setItem(QUOTA_SETTINGS_KEY, JSON.stringify({low:low, critical:critical}));
-      document.getElementById("quotaSettingsMessage").textContent = "Ambang peringatan tersimpan pada browser ini.";
-      quotaRender();
-    });
-    document.getElementById("refreshQuotaBtn").addEventListener("click", function() {
-      quotaLoadData(sessionToken);
-    });
-  }
-
+  
   function goToLogin() {
     try { sessionStorage.removeItem("suryantaraAuth"); } catch (e) {}
     window.location.replace(LOGIN_URL);
@@ -563,6 +538,15 @@ async function quotaPrepareReportAndWhatsApp(item) {
       const quotaPanel = document.getElementById("quotaPanel");
       const openQuotaMenu = document.getElementById("openQuotaMenu");
       const closeQuotaBtn = document.getElementById("closeQuotaBtn");
+      const refreshQuotaBtn = document.getElementById("refreshQuotaBtn");
+      const refreshQuotaBtn = document.getElementById("refreshQuotaBtn");
+
+
+        if (refreshQuotaBtn) {
+          refreshQuotaBtn.addEventListener("click", function() {
+            quotaLoadData(auth.sessionToken);
+          });
+        }
       if (openQuotaMenu && quotaPanel) {
         openQuotaMenu.addEventListener("click", function(event) {
           event.preventDefault();
