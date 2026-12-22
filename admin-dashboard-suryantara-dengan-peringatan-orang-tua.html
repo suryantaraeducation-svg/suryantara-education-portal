@@ -44,15 +44,10 @@ html.admin-auth-ready body{visibility:visible}
 <section class="welcome"><div><p class="eyebrow">PUSAT PENGELOLAAN</p><h1>Dashboard Admin</h1><p>Selamat datang di pusat pengelolaan Suryantara Education.<br>Silakan pilih layanan yang ingin dikelola.</p></div></section>
 <section class="quota-panel" id="quotaPanel" aria-labelledby="quotaTitle" hidden>
   <div class="quota-head">
-    <div><h2 id="quotaTitle">Peringatan Kuota Belajar</h2><p>Daftar keluarga dengan estimasi sisa durasi belajar yang mulai menipis. Saldo dihitung bersama berdasarkan akun keluarga.</p></div>
+    <div><h2 id="quotaTitle">Peringatan Kuota Belajar</h2><p>Daftar siswa dengan kuota belajar hampir terpenuhi atau telah terpenuhi. Saldo dihitung bersama berdasarkan akun keluarga.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="quota-button secondary" id="refreshQuotaBtn">↻ Perbarui data</button><button type="button" class="quota-button secondary" id="closeQuotaBtn">Tutup</button></div>
   </div>
-  <div class="quota-settings">
-    <label>Menipis (menit)<input type="number" id="quotaLowThreshold" min="1" step="1" value="180"></label>
-    <label>Kritis (menit)<input type="number" id="quotaCriticalThreshold" min="0" step="1" value="60"></label>
-    <button type="button" class="quota-button" id="saveQuotaSettingsBtn">Simpan ambang</button>
-    <span id="quotaSettingsMessage" class="quota-meta">Ambang awal: 180 menit dan 60 menit.</span>
-  </div>
+  
   <div id="quotaAlertList" class="quota-list"><div class="quota-empty">Memuat data kuota belajar...</div></div>
 </section>
 <h2 class="section-title">Menu Pengelolaan</h2>
@@ -101,71 +96,72 @@ html.admin-auth-ready body{visibility:visible}
     return {low:low, critical:Math.min(critical, low)};
   }
 
-  function quotaRender() {
-    const list = document.getElementById("quotaAlertList");
-    if (!list) return;
-    const thresholds = quotaGetThresholds();
-    const alerts = quotaAlertItems.filter(function(item) {
-      return item.kesepakatanAktif && item.sisaMenit !== null && item.sisaMenit <= thresholds.low;
-    });
+function quotaRender() {
+  const list = document.getElementById("quotaAlertList");
+  if (!list) return;
 
-    if (!alerts.length) {
-      list.innerHTML = '<div class="quota-empty">Tidak ada siswa dengan kuota menipis atau kritis berdasarkan ambang saat ini.</div>';
-      return;
-    }
+  const alerts = quotaAlertItems.filter(function(item) {
+    return item.kesepakatanAktif &&
+      item.sisaMenit !== null &&
+      Number(item.sisaMenit) <= 180;
+  });
 
-    list.innerHTML = alerts.map(function(item) {
-      const critical = item.sisaMenit <= thresholds.critical;
-      const statusText = critical ? "KRITIS" : "MENIPIS";
-      const statusClass = critical ? "critical" : "low";
-      
-const namaSiswa = item.namaSiswa || "Ananda";
-const sisaMenit = Number(item.sisaMenit) || 0;
-
-const waktuSekarang = new Date().getHours();
-const salamWaktu =
-  waktuSekarang >= 4 && waktuSekarang < 11 ? "Pagi" :
-  waktuSekarang >= 11 && waktuSekarang < 15 ? "Siang" :
-  waktuSekarang >= 15 && waktuSekarang < 18 ? "Sore" : "Malam";
-
-const statusKuota = sisaMenit <= 0
-  ? "sudah habis"
-  : "mulai menipis";
-
-const message = [
-  "Selamat " + salamWaktu + " Ayah/Bunda " + namaSiswa + ".",
-  "",
-  "Semoga Bapak/Ibu senantiasa diberikan kesehatan dan keberkahan, serta Ananda " + namaSiswa + " selalu bersemangat dalam belajarnya dan meraih prestasi tertinggi.",
-  "",
-  "Bapak/Ibu yang kami hormati,",
-  "",
-  "Melalui pesan ini, kami ingin menyampaikan informasi mengenai jumlah kuota belajar Ananda di Suryantara Education.",
-  "",
-  "Berdasarkan catatan administrasi kami, kuota belajar Ananda saat ini " + statusKuota + " dengan sisa kuota belajar sebesar " + sisaMenit.toLocaleString("id-ID") + " menit dan sisa saldo sebesar " + quotaFormatRupiah(item.saldoKeluarga) + ".",
-  "",
-  "Sehubungan dengan hal tersebut, kami mengharapkan agar Bapak/Ibu dapat memperbarui kuota belajar Ananda agar kegiatan pembelajaran pada periode berikutnya dapat berjalan dengan lancar. Pembaruan kuota belajar dapat dilakukan melalui portal orang tua maupun secara langsung melalui QRIS Suryantara Education.",
-  "",
-  "Bapak/Ibu, kami percaya bahwa keberhasilan belajar Ananda tidak hanya ditentukan oleh siswa dan guru, tetapi juga oleh keterlibatan serta dukungan penuh dari orang tua dalam setiap usaha dan proses belajarnya. Oleh sebab itu, kami berharap Bapak/Ibu dapat senantiasa memantau perkembangan belajar serta riwayat pembelajaran Ananda melalui portal orang tua yang telah kami sediakan:",
-  "https://suryantaraeducation.my.id/login-orang-tua.html",
-  "",
-  "Terima kasih atas kepercayaan Bapak/Ibu kepada Suryantara Education dalam mendampingi perjalanan belajar Ananda.",
-  "",
-  "Suryantara Education",
-  "Belajar Hari Ini, Bersinar Esok Hari"
-].join("\n");
-
-      const phone = String(item.whatsappWali || "").replace(/\D/g, "");
-      const waPhone = phone.startsWith("0") ? "62" + phone.slice(1) : (phone.startsWith("62") ? phone : (phone ? "62" + phone : ""));
-      const waUrl = waPhone ? "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(message) : "";
-      return '<article class="quota-item">' +
-        '<div><h3>' + quotaEscape(item.namaSiswa || "Siswa") + '<span class="quota-status ' + statusClass + '">' + statusText + '</span></h3>' +
-        '<div class="quota-meta">Wali: ' + quotaEscape(item.namaWali || "-") + ' · ID keluarga: ' + quotaEscape(item.idAkun) + '<br>' +
-        'Estimasi sisa durasi: <strong>' + Number(item.sisaMenit).toLocaleString("id-ID") + ' menit</strong> · Saldo bersama keluarga: <strong>' + quotaFormatRupiah(item.saldoKeluarga) + '</strong><br>Perhitungan menit memakai tarif aktif siswa ini.</div></div>' +
-        '<div class="quota-actions">' +
-        (waUrl ? '<a class="quota-button" style="text-decoration:none" target="_blank" rel="noopener" href="' + waUrl + '">WhatsApp wali</a>' : '<button class="quota-button secondary" type="button" disabled>Nomor WA belum tersedia</button>') +
-        '</div></article>';
-    }).join("");
+  if (!alerts.length) {
+    list.innerHTML =
+      '<div class="quota-empty">Tidak ada keluarga dengan kuota hampir terpenuhi atau telah terpenuhi.</div>';
+    return;
   }
+
+  list.innerHTML = alerts.map(function(item) {
+    const sisaMenit = Number(item.sisaMenit) || 0;
+    const telahTerpenuhi = sisaMenit <= 0;
+
+    const statusText = telahTerpenuhi
+      ? "TELAH TERPENUHI"
+      : "HAMPIR TERPENUHI";
+
+    const statusClass = telahTerpenuhi
+      ? "critical"
+      : "low";
+
+    return '<article class="quota-item">' +
+      '<div>' +
+        '<h3>' + quotaEscape(item.namaSiswa || "Siswa") +
+          '<span class="quota-status ' + statusClass + '">' +
+          statusText +
+          '</span></h3>' +
+        '<div class="quota-meta">' +
+          'Wali: ' + quotaEscape(item.namaWali || "-") +
+          ' · ID keluarga: ' + quotaEscape(item.idAkun || "-") +
+          '<br>Estimasi sisa durasi: <strong>' +
+          sisaMenit.toLocaleString("id-ID") +
+          ' menit</strong>' +
+          ' · Saldo keluarga: <strong>' +
+          quotaFormatRupiah(item.saldoKeluarga) +
+          '</strong>' +
+        '</div>' +
+      '</div>' +
+      '<div class="quota-actions">' +
+        '<button type="button" class="quota-button" ' +
+          'data-id-akun="' + quotaEscape(item.idAkun) + '" ' +
+          'data-id-siswa="' + quotaEscape(item.idSiswa) + '">' +
+          'Siapkan laporan & WhatsApp' +
+        '</button>' +
+      '</div>' +
+    '</article>';
+  }).join("");
+
+  list.querySelectorAll("[data-id-akun]").forEach(function(button) {
+    button.addEventListener("click", function() {
+      const item = quotaAlertItems.find(function(row) {
+        return row.idAkun === button.dataset.idAkun &&
+          row.idSiswa === button.dataset.idSiswa;
+      });
+
+      if (item) quotaPrepareReportAndWhatsApp(item);
+    });
+  });
+}
 
   async function quotaLoadData(sessionToken) {
     const list = document.getElementById("quotaAlertList");
@@ -211,6 +207,315 @@ const message = [
     window.location.replace(LOGIN_URL);
   }
 
+  function quotaParseDate(value) {
+  if (!value) return null;
+
+  if (typeof value === "number") {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  const text = String(value).trim();
+
+  // Format tanggal ISO: yyyy-MM-dd
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    return new Date(
+      Number(iso[1]),
+      Number(iso[2]) - 1,
+      Number(iso[3])
+    );
+  }
+
+  // Format tanggal Indonesia: dd/MM/yyyy
+  const indo = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (indo) {
+    return new Date(
+      Number(indo[3]),
+      Number(indo[2]) - 1,
+      Number(indo[1])
+    );
+  }
+
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function quotaFormatDate(value) {
+  const date = quotaParseDate(value);
+  if (!date) return "-";
+
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+function quotaBuildFinanceReport(transactions) {
+  const all = (Array.isArray(transactions) ? transactions : [])
+    .map(function(item, index) {
+      return {
+        ...item,
+        _index: index,
+        _date: Number(item.timestamp) || 0,
+        _debit: Math.max(0, Number(item.debit) || 0),
+        _kredit: Math.max(0, Number(item.kredit) || 0)
+      };
+    })
+    .filter(function(item) {
+      return item._date > 0;
+    })
+    .sort(function(a, b) {
+      return a._date - b._date || a._index - b._index;
+    });
+
+  const debits = all.filter(function(item) {
+    return item._debit > 0;
+  });
+
+  const latestThirty = debits.slice(-30);
+
+  const boundary = debits.length >= 30
+    ? latestThirty[0]
+    : (all[0] || null);
+
+  function isInPeriod(item) {
+    if (!boundary) return true;
+
+    return item._date > boundary._date ||
+      (item._date === boundary._date &&
+       item._index >= boundary._index);
+  }
+
+  const reportRows = boundary
+    ? all.filter(isInPeriod)
+    : all;
+
+  const openingRows = boundary
+    ? all.filter(function(item) {
+        return !isInPeriod(item);
+      })
+    : [];
+
+  const openingBalance = openingRows.reduce(function(sum, item) {
+    return sum + item._kredit - item._debit;
+  }, 0);
+
+  const reportNet = reportRows.reduce(function(sum, item) {
+    return sum + item._kredit - item._debit;
+  }, 0);
+
+  return {
+    rows: reportRows,
+    openingBalance: openingBalance,
+    endingBalance: openingBalance + reportNet,
+    debitCount: reportRows.filter(function(item) {
+      return item._debit > 0;
+    }).length
+  };
+}
+
+function quotaBuildFinanceHtml(item, result) {
+  const transactions = result.transactions || [];
+  const report = quotaBuildFinanceReport(transactions);
+
+  const rows = report.rows.map(function(row) {
+    const isDebit = row._debit > 0;
+
+    // Untuk pemakaian les, tanggal yang ditampilkan adalah tanggal sesi.
+    const tanggalTampil = isDebit
+      ? (row.tanggalSesi || row.tanggal)
+      : row.tanggal;
+
+    const keterangan = isDebit
+      ? "Pemakaian les pada " + quotaFormatDate(tanggalTampil)
+      : (row.keterangan || row.jenisTransaksi || "-");
+
+    return '<tr>' +
+      '<td>' + quotaEscape(quotaFormatDate(tanggalTampil)) + '</td>' +
+      '<td>' + quotaEscape(row.namaSiswa || "-") + '</td>' +
+      '<td>' + quotaEscape(row.jenisTransaksi || "-") + '</td>' +
+      '<td>' + quotaEscape(keterangan) + '</td>' +
+      '<td class="num">' +
+        (row._debit ? quotaEscape(quotaFormatRupiah(row._debit)) : "-") +
+      '</td>' +
+      '<td class="num">' +
+        (row._kredit ? quotaEscape(quotaFormatRupiah(row._kredit)) : "-") +
+      '</td>' +
+      '<td class="num">' +
+        quotaEscape(quotaFormatRupiah(row.saldoAkhir)) +
+      '</td>' +
+    '</tr>';
+  }).join("");
+
+  const namaSiswa = item.namaSiswa || "Ananda";
+  const namaWali = item.namaWali || "Orang Tua";
+
+  return {
+    report: report,
+    html: '<!DOCTYPE html><html lang="id"><head>' +
+      '<meta charset="UTF-8">' +
+      '<title>Laporan Keuangan Keluarga</title>' +
+      '<style>' +
+        'body{font-family:Arial,sans-serif;color:#172b46;margin:28px}' +
+        'h1{font-size:21px;margin:0 0 5px}' +
+        '.sub{color:#667085;font-size:12px;line-height:1.6}' +
+        '.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}' +
+        '.summary-card{padding:13px 15px;background:#f3f5f8;border-left:4px solid #d4a63c}' +
+        '.summary-card span{display:block;color:#667085;font-size:11px}' +
+        '.summary-card strong{display:block;font-size:18px;margin-top:5px}' +
+        '.period{padding:10px 12px;background:#f8fafc;font-size:11px}' +
+        'table{width:100%;border-collapse:collapse;font-size:10px}' +
+        'th,td{padding:8px 7px;border:1px solid #dfe3e8;text-align:left;vertical-align:top}' +
+        'th{background:#102542;color:white}' +
+        '.num{text-align:right;white-space:nowrap}' +
+        '.foot{margin-top:16px;color:#667085;font-size:10px;line-height:1.6}' +
+        '@media print{body{margin:12mm}.summary{break-inside:avoid}}' +
+      '</style></head><body>' +
+      '<h1>Laporan Keuangan Keluarga</h1>' +
+      '<p class="sub">Suryantara Education<br>' +
+      'Dicetak ' + quotaEscape(new Date().toLocaleString("id-ID")) +
+      '<br>Wali: ' + quotaEscape(namaWali) +
+      '<br>Siswa: ' + quotaEscape(namaSiswa) +
+      '<br>ID Akun Keluarga: ' + quotaEscape(item.idAkun) +
+      '</p>' +
+      '<p class="period"><strong>Jumlah pemakaian les:</strong> ' +
+      report.debitCount +
+      ' transaksi (maksimal 30 transaksi pemakaian terakhir)</p>' +
+      '<div class="summary">' +
+        '<div class="summary-card"><span>Saldo awal periode</span><strong>' +
+          quotaEscape(quotaFormatRupiah(report.openingBalance)) +
+        '</strong></div>' +
+        '<div class="summary-card"><span>Saldo akhir periode</span><strong>' +
+          quotaEscape(quotaFormatRupiah(report.endingBalance)) +
+        '</strong></div>' +
+      '</div>' +
+      '<table><thead><tr>' +
+        '<th>Tanggal</th><th>Siswa</th><th>Jenis</th>' +
+        '<th>Keterangan</th><th>Debit</th><th>Kredit</th><th>Saldo transaksi</th>' +
+      '</tr></thead><tbody>' +
+        (rows || '<tr><td colspan="7">Belum ada transaksi.</td></tr>') +
+      '</tbody></table>' +
+      '<p class="foot">Laporan menampilkan maksimal 30 transaksi pemakaian les terbaru beserta transaksi kredit sejak batas periode laporan. Saldo awal dihitung dari transaksi sebelum periode laporan. Saldo akhir merupakan saldo awal ditambah kredit dan dikurangi debit selama periode laporan.</p>' +
+      '</body></html>'
+  };
+}
+
+async function quotaPrepareReportAndWhatsApp(item) {
+  // Buka jendela secara langsung saat klik agar tidak diblokir browser.
+  const pdfWindow = window.open("about:blank", "_blank");
+  const waWindow = window.open("about:blank", "_blank");
+
+  if (!pdfWindow || !waWindow) {
+    if (pdfWindow) pdfWindow.close();
+    if (waWindow) waWindow.close();
+
+    alert("Izinkan pop-up untuk Dashboard Admin, lalu coba kembali.");
+    return;
+  }
+
+  pdfWindow.document.write(
+    "<p style='font-family:Arial;padding:24px'>Menyiapkan laporan keuangan keluarga...</p>"
+  );
+
+  waWindow.document.write(
+    "<p style='font-family:Arial;padding:24px'>Menyiapkan WhatsApp...</p>"
+  );
+
+  try {
+    const url = API_URL +
+      "?action=adminGetFamilyFinanceReport" +
+      "&sessionToken=" + encodeURIComponent(
+        JSON.parse(sessionStorage.getItem("suryantaraAuth") || "{}").sessionToken
+      ) +
+      "&idAkun=" + encodeURIComponent(item.idAkun) +
+      "&_=" + Date.now();
+
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      redirect: "follow"
+    });
+
+    if (!response.ok) {
+      throw new Error("Laporan keluarga gagal dimuat.");
+    }
+
+    const result = await response.json();
+
+    if (!result || result.success !== true ||
+        !Array.isArray(result.transactions)) {
+      throw new Error(
+        result && result.message
+          ? result.message
+          : "Data transaksi keluarga tidak valid."
+      );
+    }
+
+    const built = quotaBuildFinanceHtml(item, result);
+
+    pdfWindow.document.open();
+    pdfWindow.document.write(built.html);
+    pdfWindow.document.close();
+
+    const namaSiswa = item.namaSiswa || "Ananda";
+    const sisaMenit = Number(item.sisaMenit) || 0;
+    const statusKuota = sisaMenit <= 0
+      ? "sudah terpenuhi"
+      : "hampir terpenuhi";
+
+    const message = [
+      "Yth. Bapak/Ibu " + (item.namaWali || "Wali Murid") + ",",
+      "",
+      "Semoga Bapak/Ibu senantiasa diberikan kesehatan dan keberkahan, serta Ananda " +
+        namaSiswa + " selalu bersemangat dalam belajarnya dan meraih prestasi tertinggi.",
+      "",
+      "Melalui pesan ini, kami ingin menyampaikan informasi mengenai jumlah kuota belajar Ananda di Suryantara Education.",
+      "",
+      "Berdasarkan catatan administrasi kami, kuota belajar Ananda saat ini " +
+        statusKuota + " dengan sisa kuota belajar sebesar " +
+        sisaMenit.toLocaleString("id-ID") + " menit dan sisa saldo keluarga sebesar " +
+        quotaFormatRupiah(item.saldoKeluarga) + ".",
+      "",
+      "Sehubungan dengan hal tersebut, kami mengharapkan agar Bapak/Ibu dapat memperbarui kuota belajar Ananda agar kegiatan pembelajaran pada periode berikutnya dapat terlaksana sesuai jadwal yang telah disepakati. Pembaruan kuota belajar dapat dilakukan melalui portal orang tua maupun secara langsung melalui QRIS Suryantara Education.",
+      "",
+      "Sebagai bentuk transparansi administrasi, bersama pesan ini kami juga menyertakan laporan rincian penggunaan saldo keluarga yang memuat catatan penambahan saldo, penggunaan saldo untuk kegiatan pembelajaran, serta posisi saldo terakhir.",
+      "",
+      "Bapak/Ibu dapat memantau perkembangan belajar serta riwayat pembelajaran Ananda melalui portal orang tua:",
+      "https://suryantaraeducation.my.id/login-orang-tua.html",
+      "",
+      "Terima kasih atas kepercayaan Bapak/Ibu kepada Suryantara Education dalam mendampingi perjalanan belajar Ananda.",
+      "",
+      "Suryantara Education",
+      "Belajar Hari Ini, Bersinar Esok Hari"
+    ].join("\n");
+
+    const phone = String(item.whatsappWali || "").replace(/\D/g, "");
+    const waPhone = phone.startsWith("0")
+      ? "62" + phone.slice(1)
+      : (phone.startsWith("62") ? phone : "62" + phone);
+
+    if (!phone) {
+      waWindow.document.body.innerHTML =
+        "<p>Nomor WhatsApp wali belum tersedia.</p>";
+    } else {
+      waWindow.location.href =
+        "https://wa.me/" + waPhone + "?text=" +
+        encodeURIComponent(message);
+    }
+
+    alert(
+      "Laporan keluarga sudah disiapkan di tab baru. " +
+      "Simpan/cetak laporan tersebut sebagai PDF, lalu lampirkan PDF secara manual di WhatsApp sebelum mengirim pesan."
+    );
+
+  } catch (error) {
+    pdfWindow.close();
+    waWindow.close();
+    alert("Gagal menyiapkan laporan: " + (error.message || error));
+  }
+}
   async function protectAdminDashboard() {
     let auth = null;
 
@@ -255,7 +560,6 @@ const message = [
 
       document.documentElement.classList.remove("admin-auth-pending");
       document.documentElement.classList.add("admin-auth-ready");
-      quotaInitControls(auth.sessionToken);
       const quotaPanel = document.getElementById("quotaPanel");
       const openQuotaMenu = document.getElementById("openQuotaMenu");
       const closeQuotaBtn = document.getElementById("closeQuotaBtn");
