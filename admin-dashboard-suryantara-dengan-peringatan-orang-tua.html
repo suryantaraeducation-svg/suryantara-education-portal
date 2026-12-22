@@ -539,10 +539,7 @@ async function quotaPrepareReportAndWhatsApp(item) {
       const openQuotaMenu = document.getElementById("openQuotaMenu");
       const closeQuotaBtn = document.getElementById("closeQuotaBtn");
       const refreshQuotaBtn = document.getElementById("refreshQuotaBtn");
-      const refreshQuotaBtn = document.getElementById("refreshQuotaBtn");
-
-
-        if (refreshQuotaBtn) {
+              if (refreshQuotaBtn) {
           refreshQuotaBtn.addEventListener("click", function() {
             quotaLoadData(auth.sessionToken);
           });
