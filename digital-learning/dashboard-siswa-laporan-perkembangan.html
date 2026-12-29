@@ -1,0 +1,1395 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Siswa | Suryantara Digital Learning</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #142b52;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #ffffff;
+      padding: 20px 6%;
+      border-bottom: 1px solid #e5e9f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: bold;
+      color: #142b52;
+    }
+
+    .brand span {
+      color: #c99b35;
+    }
+
+    .logout {
+      background: #142b52;
+      color: white;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    main {
+      width: 88%;
+      max-width: 1100px;
+      margin: 40px auto;
+    }
+
+    .welcome {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    .welcome p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .section-title {
+      font-size: 20px;
+      margin: 30px 0 18px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .menu-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid #e8edf5;
+    }
+
+    .menu-card h3 {
+      margin-bottom: 10px;
+      font-size: 17px;
+    }
+
+    .menu-card p {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    
+      /* KATALOG PROGRAM */
+      .catalog-section {
+        margin: 35px 0;
+      }
+      
+      .catalog-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 18px;
+      }
+      
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 18px;
+      }
+      
+      .product-card {
+        background: #ffffff;
+        border: 1px solid #e5eaf2;
+        border-radius: 12px;
+        padding: 23px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      }
+      
+      .product-category {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #eef3fa;
+        color: #345783;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 13px;
+      }
+      
+      .product-card h3 {
+        font-size: 18px;
+        line-height: 1.4;
+        margin-bottom: 10px;
+      }
+      
+      .product-card p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      
+      .product-price {
+        color: #142b52;
+        font-size: 21px;
+        font-weight: bold;
+        margin: 18px 0;
+      }
+      
+      .product-info {
+        border-top: 1px solid #edf0f5;
+        padding-top: 13px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.9;
+      }
+
+      .product-register-btn {
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px 16px;
+        background: #142b52;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      
+      .product-register-btn:hover {
+        background: #1e3d70;
+      }
+
+      /* MODAL KONFIRMASI PENDAFTARAN */
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 30, 55, 0.65);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 20px;
+          z-index: 9999;
+        }
+        
+        .modal-overlay[hidden] {
+          display: none;
+        }
+        
+        .modal-box {
+          background: #ffffff;
+          width: 100%;
+          max-width: 480px;
+          padding: 28px;
+          border-radius: 14px;
+          box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+        
+        .modal-box h2 {
+          font-size: 22px;
+          margin-bottom: 8px;
+          color: #142b52;
+        }
+        
+        .modal-description {
+          color: #64748b;
+          font-size: 14px;
+          line-height: 1.6;
+          margin-bottom: 22px;
+        }
+        
+        .modal-product-name {
+          font-size: 17px;
+          font-weight: bold;
+          margin-bottom: 18px;
+          color: #142b52;
+        }
+        
+        .modal-detail {
+          display: flex;
+          justify-content: space-between;
+          gap: 15px;
+          margin: 13px 0;
+          font-size: 14px;
+        }
+        
+        .modal-detail span:first-child {
+          color: #64748b;
+        }
+        
+        .modal-detail span:last-child {
+          font-weight: bold;
+          text-align: right;
+        }
+        
+        .modal-total {
+          border-top: 1px solid #e5eaf2;
+          margin-top: 20px;
+          padding-top: 18px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+        }
+        
+        .modal-total strong {
+          font-size: 22px;
+          color: #142b52;
+        }
+        
+        .modal-actions {
+          display: flex;
+          gap: 12px;
+          margin-top: 25px;
+        }
+        
+        .modal-actions button {
+          flex: 1;
+          padding: 12px;
+          border-radius: 7px;
+          font-weight: bold;
+          cursor: pointer;
+          font-size: 14px;
+        }
+        
+        .modal-cancel {
+          background: #ffffff;
+          color: #142b52;
+          border: 1px solid #d5dce7;
+        }
+        
+        .modal-continue {
+          background: #142b52;
+          color: #ffffff;
+          border: none;
+        }
+        
+        @media (max-width: 480px) {
+          .modal-box {
+            padding: 22px;
+          }
+        
+          .modal-actions {
+            flex-direction: column-reverse;
+          }
+        }
+      .catalog-message {
+        background: #ffffff;
+        border: 1px solid #e5eaf2;
+        border-radius: 10px;
+        padding: 22px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      
+      .catalog-loading {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+      }
+      
+      @media (max-width: 600px) {
+        .catalog-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+    .status {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #e8f5ed;
+      color: #237a45;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      color: #718096;
+      font-size: 13px;
+      padding: 30px 15px;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 100px 20px;
+      color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 16px 5%;
+      }
+
+      .brand {
+        font-size: 16px;
+      }
+
+      .logout {
+        padding: 9px 13px;
+        font-size: 12px;
+      }
+
+      main {
+        width: 92%;
+        margin: 25px auto;
+      }
+
+      .welcome {
+        padding: 22px;
+      }
+
+      .welcome h1 {
+        font-size: 21px;
+      }
+    }
+
+    /* LAPORAN PERKEMBANGAN BELAJAR */
+    .progress-entry { margin-top: 24px; }
+    .progress-open-btn,.progress-action-btn { border:0; border-radius:8px; padding:11px 16px; background:#142b52; color:#fff; font-weight:700; cursor:pointer; }
+    .progress-panel { display:none; margin-top:20px; background:#fff; border:1px solid #e5eaf2; border-radius:14px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.03); }
+    .progress-panel.visible { display:block; }
+    .progress-controls { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; margin:16px 0 20px; }
+    .progress-controls label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
+    .progress-controls select { width:100%; min-height:42px; padding:9px 10px; border:1px solid #d8e0eb; border-radius:8px; background:#fff; color:#142b52; }
+    .progress-status { color:#64748b; font-size:13px; margin:8px 0; }
+    .progress-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .progress-stat { border:1px solid #e5eaf2; border-radius:11px; padding:16px; }
+    .progress-stat small { display:block; color:#64748b; margin-bottom:7px; }
+    .progress-stat strong { font-size:25px; color:#142b52; }
+    .progress-track { height:9px; background:#e9eef5; border-radius:20px; overflow:hidden; margin:10px 0; }
+    .progress-track span { display:block; height:100%; background:#c99b35; border-radius:20px; }
+    .progress-columns { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .progress-card { border:1px solid #e5eaf2; border-radius:11px; padding:16px; margin-top:14px; min-width:0; }
+    .progress-card h4 { margin-bottom:12px; }
+    .score-row { display:flex; justify-content:space-between; gap:12px; margin:10px 0; font-size:14px; }
+    .score-bars { display:grid; gap:12px; margin-top:15px; }
+    .score-bar-label { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
+    .score-bar { height:12px; background:#e9eef5; border-radius:20px; overflow:hidden; }
+    .score-bar span { display:block; height:100%; background:#c99b35; }
+    .attempt-table-wrap { overflow-x:auto; }
+    .attempt-table { width:100%; border-collapse:collapse; font-size:13px; min-width:520px; }
+    .attempt-table th,.attempt-table td { padding:10px 8px; text-align:left; border-bottom:1px solid #edf0f5; }
+    .attempt-table th { color:#64748b; font-weight:700; }
+    .progress-pill { display:inline-block; padding:4px 9px; border-radius:20px; background:#eaf7ef; color:#187344; font-size:11px; font-weight:700; }
+    .progress-note { background:#f5f7fb; border-radius:9px; padding:14px; color:#475569; font-size:13px; line-height:1.6; margin-top:14px; }
+    @media(max-width:700px) { .progress-controls,.progress-summary-grid,.progress-columns { grid-template-columns:1fr; } .progress-panel { padding:15px; } }
+
+  </style>
+</head>
+
+<body>
+
+  <div id="loading">Memeriksa sesi akun siswa...</div>
+
+  <div id="app" hidden>
+
+    <header>
+      <div class="brand">
+        SURYANTARA <span>DIGITAL LEARNING</span>
+      </div>
+
+      <button class="logout" onclick="logoutSiswa()">
+        Logout
+      </button>
+    </header>
+
+    <main>
+
+      <section class="welcome">
+        <h1 id="namaSiswa">Selamat Datang!</h1>
+        <p>
+          Selamat belajar di Suryantara Digital Learning.
+          Mari belajar hari ini untuk bersinar esok hari.
+        </p>
+        <div class="status">AKUN SISWA AKTIF</div>
+      </section>
+
+      
+    <section class="catalog-section">
+
+      <h2 class="section-title">Program Pembelajaran</h2>
+
+      <p class="catalog-description">
+        Temukan program belajar yang sesuai dengan kebutuhanmu.
+      </p>
+
+      <!-- INFORMASI PEMBAYARAN YANG DITOLAK ADMIN -->
+      <div id="rejectedPaymentNotice" hidden
+     style="
+       background:#fff7ed;
+       border:1px solid #fed7aa;
+       border-left:4px solid #ea580c;
+       border-radius:8px;
+       padding:16px;
+       margin:20px 0;
+     ">
+
+      <h3 style="color:#9a3412; margin-top:0;">
+        Pembayaran Perlu Diperbaiki
+      </h3>
+
+        <p id="rejectedPaymentInfo"></p>
+      
+        <p>
+          <strong>Alasan penolakan Admin:</strong>
+        </p>
+      
+        <p id="rejectedPaymentReason"></p>
+      
+        <button
+          type="button"
+          id="retryPaymentButton"
+          class="product-register-btn">
+          Kirim Ulang Bukti Pembayaran
+        </button>
+      
+      </div>
+      <div id="catalogLoading" class="catalog-loading">
+        Memuat daftar program...
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+
+      <div id="catalogMessage" hidden></div>
+
+    </section>
+
+      <h2 class="section-title">Ruang Belajar</h2>
+
+      <section class="menu-grid">
+
+        <div class="menu-card">
+          <h3>Materi Pembelajaran</h3>
+          <p>
+            Akses materi dan video pembelajaran
+            sesuai program belajar yang dimiliki.
+          </p>
+        </div>
+
+        <div class="menu-card">
+          <h3>Latihan Soal</h3>
+          <p>
+            Kerjakan latihan soal untuk menguji
+            pemahaman materi.
+          </p>
+        </div>
+
+        <div class="menu-card">
+          <h3>Evaluasi</h3>
+          <p>
+            Ikuti evaluasi pembelajaran dan
+            lihat hasil pengerjaan.
+          </p>
+        </div>
+
+        <div class="menu-card">
+          <h3>Progres Belajar</h3>
+          <p>
+            Pantau perkembangan dan riwayat
+            kegiatan belajar.
+          </p>
+        </div>
+
+      </section>
+
+      <section class="progress-entry">
+        <div class="menu-card">
+          <h3>Progres Belajar</h3>
+          <p>Pantau penyelesaian materi, hasil PRETEST dan POSTTEST, serta riwayat evaluasimu.</p>
+          <button type="button" class="progress-open-btn" id="openProgressReport">Lihat Laporan Perkembangan</button>
+        </div>
+        <div class="progress-panel" id="progressReportPanel">
+          <h2 class="section-title" style="margin-top:0">Laporan Perkembangan Belajar</h2>
+          <p class="catalog-description">Pilih program dan materi untuk melihat laporan perkembangan belajarmu.</p>
+          <div class="progress-controls">
+            <div><label for="progressEnrollment">Program pembelajaran</label><select id="progressEnrollment"><option value="">Memuat program...</option></select></div>
+            <div><label for="progressLesson">Materi / pertemuan</label><select id="progressLesson" disabled><option value="">Pilih program terlebih dahulu</option></select></div>
+            <button type="button" class="progress-action-btn" id="loadProgressReport">Tampilkan</button>
+          </div>
+          <p class="progress-status" id="progressReportStatus" aria-live="polite">Pilih program dan materi untuk memulai.</p>
+          <div id="progressReportResult" hidden></div>
+        </div>
+      </section>
+    </main>
+          <!-- MODAL KONFIRMASI PENDAFTARAN -->
+    <div id="registrationModal" class="modal-overlay" hidden>
+
+      <div class="modal-box">
+
+        <h2>Konfirmasi Pendaftaran</h2>
+
+        <p class="modal-description">
+          Periksa kembali program yang akan kamu daftarkan.
+        </p>
+
+        <div id="modalProductName" class="modal-product-name">
+          Nama Program
+        </div>
+
+        <div class="modal-detail">
+          <span>Jenjang</span>
+          <span id="modalTarget">-</span>
+        </div>
+
+        <div class="modal-detail">
+          <span>Jumlah pertemuan</span>
+          <span id="modalLessons">-</span>
+        </div>
+
+        <div class="modal-detail">
+          <span>Masa akses</span>
+          <span id="modalDuration">-</span>
+        </div>
+
+        <div class="modal-total">
+          <span>Total pembayaran</span>
+          <strong id="modalPrice">Rp0</strong>
+        </div>
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="modal-cancel"
+            onclick="closeRegistrationModal()">
+            Kembali
+          </button>
+
+          <button
+            type="button"
+            class="modal-continue"
+            onclick="continueRegistration()">
+            Lanjutkan
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    
+<!-- MODAL PEMBAYARAN PROGRAM -->
+<div id="paymentModal" class="modal-overlay" hidden>
+  <div class="modal-box">
+
+    <div style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+">
+  <h2 style="margin:0;">Pembayaran Program</h2>
+
+  <button
+    type="button"
+    onclick="closePaymentModal()"
+    aria-label="Tutup pembayaran"
+    style="
+      border:none;
+      background:transparent;
+      font-size:28px;
+      color:#64748b;
+      cursor:pointer;
+      line-height:1;
+      padding:4px 8px;
+    ">
+    &times;
+  </button>
+</div>
+
+    <p class="modal-description">
+      Silakan lakukan pembayaran menggunakan QRIS Suryantara Education.
+    </p>
+
+    <div class="modal-product-name" id="paymentProductName">
+      Nama Program
+    </div>
+
+    <div class="modal-detail">
+      <span>Nomor Pesanan</span>
+      <strong id="paymentOrderNumber">-</strong>
+    </div>
+
+    <div class="modal-total">
+      <span>Total Pembayaran</span>
+      <strong id="paymentAmount">Rp0</strong>
+    </div>
+
+    <div style="text-align:center; margin:20px 0;">
+      <img
+        src="qris-suryantara.jpg"
+        alt="QRIS Suryantara Education"
+        style="width:100%; max-width:320px; border-radius:12px;"
+      >
+      <p style="font-size:13px; color:#64748b;">
+        Pindai QRIS di atas menggunakan aplikasi pembayaran Anda.
+      </p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <label for="paymentProofFile">
+        Unggah bukti pembayaran
+      </label>
+
+      <input
+        type="file"
+        id="paymentProofFile"
+        accept="image/jpeg,image/png,application/pdf"
+        style="display:block; width:100%; margin-top:10px;"
+      >
+      <small style="color:#64748b;">
+        Format JPG, PNG, atau PDF. Maksimal 5 MB.
+      </small>
+    </div>
+
+    <p id="paymentUploadMessage"
+       style="margin-top:12px; font-size:14px;"
+       hidden>
+    </p>
+
+    <div class="modal-actions" style="margin-top:20px;">
+      <button
+        type="button"
+        class="modal-cancel"
+        onclick="closePaymentModal()">
+        Tutup
+      </button>
+
+      <button
+        type="button"
+        class="product-register-btn"
+        id="submitPaymentButton"
+        onclick="submitPaymentProof()">
+        Kirim Bukti Pembayaran
+      </button>
+    </div>
+
+  </div>
+</div>
+
+    <footer>
+      © 2026 Suryantara Education. All rights reserved.
+    </footer>
+
+  </div>
+
+  <script>
+    const WEB_APP_URL =
+      "https://script.google.com/macros/s/AKfycbwTyRdsC7Na1KVXcgnWHIZdyUUGA8NjTEpr5JybaTgVfJ4SNd0pDq1MuHA4VtOp8TBC/exec";
+
+    async function periksaSesi() {
+      const token = sessionStorage.getItem("sdl_token");
+      const userData = sessionStorage.getItem("sdl_user");
+      const expiresAt = sessionStorage.getItem("sdl_expires_at");
+
+      if (!token || !userData || !expiresAt) {
+        kembaliKeLogin();
+        return;
+      }
+
+      if (new Date(expiresAt).getTime() <= Date.now()) {
+        kembaliKeLogin();
+        return;
+      }
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "validatestudentsession",
+            token: token
+          })
+        });
+
+        const result = await response.json();
+
+        if (
+          !result.success ||
+          !Array.isArray(result.roles) ||
+          !result.roles.includes("STUDENT")
+        ) {
+          kembaliKeLogin();
+          return;
+        }
+
+        const user = JSON.parse(userData);
+
+        document.getElementById("namaSiswa").textContent =
+          "Selamat Datang, " +
+          (user.fullName || user.name || "Siswa") +
+          "!";
+
+        document.getElementById("loading").hidden = true;
+        document.getElementById("app").hidden = false;
+        
+        loadProductCatalog();
+        loadStudentRejectedPayments();
+
+      } catch (error) {
+        document.getElementById("loading").textContent =
+          "Tidak dapat memeriksa sesi. Periksa koneksi internet dan muat ulang halaman.";
+      }
+    }
+
+    
+    // MEMUAT KATALOG PROGRAM
+    async function loadProductCatalog() {
+      const loading = document.getElementById("catalogLoading");
+      const grid = document.getElementById("catalogGrid");
+      const message = document.getElementById("catalogMessage");
+
+      loading.hidden = false;
+      grid.replaceChildren();
+      message.hidden = true;
+
+      try {
+        const response = await fetch(
+          WEB_APP_URL + "?action=getProducts"
+        );
+
+        if (!response.ok) {
+          throw new Error("Gagal mengambil data katalog.");
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) {
+          throw new Error("Format data katalog tidak valid.");
+        }
+
+        loading.hidden = true;
+
+        if (result.data.length === 0) {
+          message.className = "catalog-message";
+          message.textContent =
+            "Belum ada program pembelajaran yang tersedia. " +
+            "Silakan kunjungi kembali nanti.";
+
+          message.hidden = false;
+          return;
+        }
+
+        result.data.forEach(function(product) {
+          const card = document.createElement("article");
+          card.className = "product-card";
+
+          const category = document.createElement("span");
+          category.className = "product-category";
+          category.textContent =
+            product.category || "Program Pembelajaran";
+
+          const title = document.createElement("h3");
+          title.textContent =
+            product.product_name || "Program Tanpa Nama";
+
+          const target = document.createElement("p");
+          target.textContent =
+            "Sasaran: " +
+            (product.target_level || "-") +
+            (product.target_grade
+              ? " Kelas " + product.target_grade
+              : "");
+
+          const description = document.createElement("p");
+          description.style.marginTop = "10px";
+          description.textContent =
+            product.short_description ||
+            product.description ||
+            "Informasi program belum tersedia.";
+
+          const price = document.createElement("div");
+          price.className = "product-price";
+
+          const amount = Number(product.price);
+
+          if (Number.isFinite(amount)) {
+            const currency = product.currency || "IDR";
+
+            price.textContent = new Intl.NumberFormat("id-ID", {
+              style: "currency",
+              currency: currency,
+              maximumFractionDigits: 0
+            }).format(amount);
+          } else {
+            price.textContent = "Harga belum tersedia";
+          }
+
+          const info = document.createElement("div");
+          info.className = "product-info";
+
+          const lessons = document.createElement("div");
+          lessons.textContent =
+            "Jumlah pertemuan: " +
+            (product.total_lessons || "-");
+
+          const duration = document.createElement("div");
+          duration.textContent =
+            "Masa akses: " +
+            (product.access_duration_days || "-") +
+            " hari";
+
+          info.appendChild(lessons);
+          info.appendChild(duration);
+
+          card.appendChild(category);
+          card.appendChild(title);
+          card.appendChild(target);
+          card.appendChild(description);
+          card.appendChild(price);
+          card.appendChild(info);
+          
+          // TOMBOL DAFTAR PROGRAM
+          const registerButton = document.createElement("button");
+          registerButton.className = "product-register-btn";
+          registerButton.textContent = "Daftar Program";
+          
+          registerButton.addEventListener("click", function() {
+            showRegistrationModal(product);
+          });
+          
+          card.appendChild(registerButton);
+          
+          grid.appendChild(card);
+                  });
+
+      } catch (error) {
+        console.error("Katalog program:", error);
+
+        loading.hidden = true;
+        message.className = "catalog-message";
+        message.textContent =
+          "Katalog belum dapat dimuat. " +
+          "Silakan muat ulang halaman atau coba beberapa saat lagi.";
+
+        message.hidden = false;
+      }
+    }
+
+    let selectedProductForRegistration = null;
+    
+    // MENAMPILKAN MODAL KONFIRMASI
+function showRegistrationModal(product) {
+
+  selectedProductForRegistration = product;
+  document.getElementById("modalProductName").textContent =
+    product.product_name || "Program Pembelajaran";
+
+  document.getElementById("modalTarget").textContent =
+    (product.target_level || "-") +
+    (product.target_grade
+      ? " Kelas " + product.target_grade
+      : "");
+
+  document.getElementById("modalLessons").textContent =
+    (product.total_lessons || "-") + " pertemuan";
+
+  document.getElementById("modalDuration").textContent =
+    (product.access_duration_days || "-") + " hari";
+
+  const amount = Number(product.price);
+
+  document.getElementById("modalPrice").textContent =
+    Number.isFinite(amount)
+      ? new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: product.currency || "IDR",
+          maximumFractionDigits: 0
+        }).format(amount)
+      : "Harga belum tersedia";
+
+  document.getElementById("registrationModal").hidden = false;
+}
+
+
+// MENUTUP MODAL
+function closeRegistrationModal() {
+  document.getElementById("registrationModal").hidden = true;
+}
+
+
+
+async function continueRegistration() {
+  const token = sessionStorage.getItem("sdl_token");
+
+  if (!token) {
+    alert("Sesi login tidak ditemukan. Silakan login kembali.");
+    kembaliKeLogin();
+    return;
+  }
+
+  if (!selectedProductForRegistration) {
+    alert("Silakan pilih program terlebih dahulu.");
+    return;
+  }
+
+  const productId = selectedProductForRegistration.product_id;
+
+  try {
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "createpurchase",
+        token: token,
+        productId: productId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "Pesanan gagal dibuat.");
+    }
+
+    // Tutup modal konfirmasi pendaftaran.
+    closeRegistrationModal();
+
+    // Tampilkan informasi pesanan pada modal pembayaran.
+    document.getElementById("paymentProductName").textContent =
+      result.purchase.productName;
+
+    document.getElementById("paymentOrderNumber").textContent =
+      result.purchase.orderNumber;
+
+    document.getElementById("paymentAmount").textContent =
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: result.purchase.currency || "IDR",
+        maximumFractionDigits: 0
+      }).format(result.purchase.amount);
+
+    // Simpan ID pesanan untuk proses unggah bukti pembayaran.
+    sessionStorage.setItem(
+      "sdl_current_purchase_id",
+      result.purchase.purchaseId
+    );
+
+    // Buka modal pembayaran QRIS.
+    document.getElementById("paymentModal").hidden = false;
+
+  } catch (error) {
+    alert("Terjadi kesalahan: " + error.message);
+  }
+}
+    function kembaliKeLogin() {
+      sessionStorage.removeItem("sdl_token");
+      sessionStorage.removeItem("sdl_user");
+      sessionStorage.removeItem("sdl_expires_at");
+
+      window.location.replace("login.html");
+    }
+
+    async function logoutSiswa() {
+      const token = sessionStorage.getItem("sdl_token");
+
+      try {
+        if (token) {
+          await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify({
+              action: "logout",
+              token: token
+            })
+          });
+        }
+      } catch (error) {
+        console.error("Logout server:", error);
+      }
+
+      sessionStorage.removeItem("sdl_token");
+      sessionStorage.removeItem("sdl_user");
+      sessionStorage.removeItem("sdl_expires_at");
+
+      window.location.replace("login.html");
+    }
+
+
+    // LAPORAN PERKEMBANGAN BELAJAR SISWA
+    let progressEnrollments = [];
+    let progressLessons = [];
+    const progressToken = () => sessionStorage.getItem("sdl_token");
+
+    async function postStudentAction(payload) {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, token: progressToken() })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Permintaan gagal diproses.");
+      return data;
+    }
+
+    function setProgressStatus(message) {
+      document.getElementById("progressReportStatus").textContent = message;
+    }
+
+    async function initializeProgressReport() {
+      const select = document.getElementById("progressEnrollment");
+      try {
+        const data = await postStudentAction({ action: "getstudentactiveenrollments" });
+        progressEnrollments = Array.isArray(data.enrollments) ? data.enrollments : [];
+        select.replaceChildren();
+        if (!progressEnrollments.length) {
+          select.add(new Option("Belum ada program aktif", ""));
+          setProgressStatus("Belum ditemukan program pembelajaran aktif pada akun ini.");
+          return;
+        }
+        select.add(new Option("Pilih program", ""));
+        progressEnrollments.forEach(item => select.add(new Option(item.productName || item.productId, item.enrollmentId)));
+      } catch (error) {
+        select.replaceChildren(new Option("Gagal memuat program", ""));
+        setProgressStatus("Gagal memuat program: " + error.message);
+      }
+    }
+
+    async function loadLessonsForProgress() {
+      const enrollmentId = document.getElementById("progressEnrollment").value;
+      const lessonSelect = document.getElementById("progressLesson");
+      lessonSelect.disabled = true;
+      lessonSelect.replaceChildren(new Option("Memuat materi...", ""));
+      document.getElementById("progressReportResult").hidden = true;
+      if (!enrollmentId) { lessonSelect.replaceChildren(new Option("Pilih program terlebih dahulu", "")); return; }
+      const enrollment = progressEnrollments.find(x => x.enrollmentId === enrollmentId);
+      try {
+        const phaseResult = await postStudentAction({ action: "getlearningphases", productId: enrollment.productId });
+        const phases = Array.isArray(phaseResult.data) ? phaseResult.data : [];
+        let lessons = [];
+        if (phases.length) {
+          const results = await Promise.all(phases.map(phase => postStudentAction({ action: "getlessons", productId: enrollment.productId, phaseId: phase.phaseId }).then(r => r.data || [])));
+          lessons = results.flat();
+        } else {
+          const result = await postStudentAction({ action: "getlessons", productId: enrollment.productId, phaseId: "" });
+          lessons = Array.isArray(result.data) ? result.data : [];
+        }
+        progressLessons = lessons;
+        lessonSelect.replaceChildren(new Option(lessons.length ? "Pilih materi / pertemuan" : "Belum ada materi terbit", ""));
+        lessons.forEach(lesson => lessonSelect.add(new Option(lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || lesson.lessonId, lesson.lessonId)));
+        lessonSelect.disabled = !lessons.length;
+        setProgressStatus(lessons.length ? "Pilih materi, lalu tekan Tampilkan." : "Tidak ditemukan materi terbit untuk program ini.");
+      } catch (error) {
+        lessonSelect.replaceChildren(new Option("Gagal memuat materi", ""));
+        setProgressStatus("Gagal memuat materi: " + error.message);
+      }
+    }
+
+    function safeText(value) { return String(value == null ? "-" : value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+    function scoreValue(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+    function renderProgressReport(data) {
+      const root = document.getElementById("progressReportResult");
+      const pre = data.assessmentSummary?.pretest || {};
+      const post = data.assessmentSummary?.posttest || {};
+      const progress = data.progress || {};
+      const history = Array.isArray(data.attemptHistory) ? data.attemptHistory : [];
+      const preScore = pre.bestScore == null ? null : scoreValue(pre.bestScore);
+      const postScore = post.bestScore == null ? null : scoreValue(post.bestScore);
+      const pct = Math.max(0, Math.min(100, scoreValue(progress.completionPercentage)));
+      const bar = (label, score) => `<div><div class="score-bar-label"><span>${label}</span><strong>${score == null ? "Belum tersedia" : score.toLocaleString("id-ID")}</strong></div><div class="score-bar"><span style="width:${score == null ? 0 : Math.max(0,Math.min(100,score))}%"></span></div></div>`;
+      const rows = history.map(item => `<tr><td>${safeText(item.assessmentType)}</td><td>${safeText(item.attemptNumber)}</td><td>${item.score == null ? "-" : safeText(scoreValue(item.score).toLocaleString("id-ID"))}</td><td>${safeText(item.status)}</td><td>${item.passed ? '<span class="progress-pill">Lulus</span>' : (item.passed === false ? "Belum lulus" : "-")}</td></tr>`).join("");
+      root.innerHTML = `
+        <div class="progress-summary-grid">
+          <div class="progress-stat"><small>Penyelesaian materi wajib</small><strong>${safeText(progress.requiredContentsDone)} / ${safeText(progress.requiredContentsTotal)}</strong><div class="progress-track"><span style="width:${pct}%"></span></div><small>${pct}% selesai</small></div>
+          <div class="progress-stat"><small>Nilai terbaik PRETEST</small><strong>${preScore == null ? "-" : preScore.toLocaleString("id-ID")}</strong><small>${safeText(pre.submittedAttempts || 0)} percobaan terkirim</small></div>
+          <div class="progress-stat"><small>Nilai terbaik POSTTEST</small><strong>${postScore == null ? "-" : postScore.toLocaleString("id-ID")}</strong><small>${safeText(post.submittedAttempts || 0)} percobaan terkirim</small></div>
+        </div>
+        <div class="progress-columns">
+          <div class="progress-card"><h4>Perbandingan nilai terbaik</h4><div class="score-bars">${bar("PRETEST",preScore)}${bar("POSTTEST",postScore)}</div><div class="score-row"><span>Perubahan nilai</span><strong>${data.assessmentSummary?.scoreImprovement == null ? "-" : safeText(data.assessmentSummary.scoreImprovement) + " poin"}</strong></div><small>${safeText(data.assessmentSummary?.developmentStatus || "Belum tersedia")}</small></div>
+          <div class="progress-card"><h4>Ringkasan percobaan</h4><div class="score-row"><span>PRETEST</span><strong>${safeText(pre.attemptsUsed || 0)} / ${safeText(pre.maxAttempts || 0)}</strong></div><div class="score-row"><span>POSTTEST</span><strong>${safeText(post.attemptsUsed || 0)} / ${safeText(post.maxAttempts || 0)}</strong></div><div class="score-row"><span>Status pembelajaran</span><strong>${safeText(progress.status || "-")}</strong></div></div>
+        </div>
+        <div class="progress-card"><h4>Riwayat seluruh percobaan</h4><div class="attempt-table-wrap"><table class="attempt-table"><thead><tr><th>Evaluasi</th><th>Percobaan</th><th>Nilai</th><th>Status</th><th>Hasil</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Belum ada riwayat evaluasi.</td></tr>'}</tbody></table></div></div>
+        <div class="progress-note">${pct === 100 ? "Seluruh materi wajib telah diselesaikan." : "Masih ada materi wajib yang perlu diselesaikan."} Nilai terbaik PRETEST dan POSTTEST dihitung dari percobaan yang telah dikirimkan.</div>`;
+      root.hidden = false;
+    }
+
+    async function fetchProgressReport() {
+      const enrollmentId = document.getElementById("progressEnrollment").value;
+      const lessonId = document.getElementById("progressLesson").value;
+      if (!enrollmentId || !lessonId) { setProgressStatus("Silakan pilih program dan materi terlebih dahulu."); return; }
+      const button = document.getElementById("loadProgressReport");
+      button.disabled = true; button.textContent = "Memuat...";
+      setProgressStatus("Mengambil laporan perkembangan belajar...");
+      try {
+        const data = await postStudentAction({ action: "getstudentlearningprogress", enrollmentId, lessonId });
+        renderProgressReport(data);
+        setProgressStatus(data.message || "Laporan berhasil dimuat.");
+      } catch (error) {
+        document.getElementById("progressReportResult").hidden = true;
+        setProgressStatus("Laporan belum dapat dimuat: " + error.message);
+      } finally { button.disabled = false; button.textContent = "Tampilkan"; }
+    }
+
+    document.getElementById("openProgressReport").addEventListener("click", function() {
+      const panel = document.getElementById("progressReportPanel");
+      panel.classList.toggle("visible");
+      if (panel.classList.contains("visible") && !progressEnrollments.length) initializeProgressReport();
+    });
+    document.getElementById("progressEnrollment").addEventListener("change", loadLessonsForProgress);
+    document.getElementById("loadProgressReport").addEventListener("click", fetchProgressReport);
+
+
+    periksaSesi();
+
+      
+    function closePaymentModal() {
+      document.getElementById("paymentModal").hidden = true;
+    }
+
+    
+function openRejectedPayment(payment) {
+  if (!payment || !payment.purchaseId) {
+    alert("Data pesanan tidak ditemukan.");
+    return;
+  }
+
+  // Gunakan pesanan lama, bukan membuat pesanan baru.
+  sessionStorage.setItem(
+    "sdl_current_purchase_id",
+    payment.purchaseId
+  );
+
+  document.getElementById("paymentProductName").textContent =
+    payment.productName || "Program Pembelajaran";
+
+  document.getElementById("paymentOrderNumber").textContent =
+    payment.orderNumber || "-";
+
+  const amount = Number(payment.amount || 0);
+
+  document.getElementById("paymentAmount").textContent =
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: payment.currency || "IDR",
+      maximumFractionDigits: 0
+    }).format(amount);
+
+  document.getElementById("paymentProofFile").value = "";
+
+  const message = document.getElementById("paymentUploadMessage");
+  message.textContent =
+    "Silakan unggah bukti pembayaran yang sudah diperbaiki.";
+  message.style.color = "#64748b";
+  message.hidden = false;
+
+  const button = document.getElementById("submitPaymentButton");
+  button.disabled = false;
+  button.textContent = "Kirim Ulang Bukti Pembayaran";
+
+  document.getElementById("paymentModal").hidden = false;
+}
+
+    async function loadStudentRejectedPayments() {
+  const container = document.getElementById("rejectedPaymentNotice");
+  const info = document.getElementById("rejectedPaymentInfo");
+  const reason = document.getElementById("rejectedPaymentReason");
+  const button = document.getElementById("retryPaymentButton");
+
+  const token = sessionStorage.getItem("sdl_token");
+
+  if (!token) return;
+
+  try {
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "getstudentrejectedpayments",
+        token: token
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success || !Array.isArray(result.payments)) {
+      throw new Error(result.message || "Gagal mengambil data pembayaran.");
+    }
+
+    if (result.payments.length === 0) {
+      container.hidden = true;
+      return;
+    }
+
+    const payment = result.payments[0];
+
+    const amount = new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: payment.currency || "IDR",
+      maximumFractionDigits: 0
+    }).format(Number(payment.amount || 0));
+
+    info.textContent =
+      "Nomor Pesanan: " + payment.orderNumber +
+      " | Program: " + payment.productName +
+      " | Jumlah: " + amount;
+
+    reason.textContent = payment.reason || "Tidak ada keterangan dari Admin.";
+
+    button.onclick = function () {
+      openRejectedPayment(payment);
+    };
+
+    container.hidden = false;
+
+  } catch (error) {
+    console.error("Gagal memuat pembayaran ditolak:", error);
+  }
+}
+
+async function submitPaymentProof() {
+  const token = sessionStorage.getItem("sdl_token");
+  const purchaseId = sessionStorage.getItem("sdl_current_purchase_id");
+  const fileInput = document.getElementById("paymentProofFile");
+  const message = document.getElementById("paymentUploadMessage");
+  const button = document.getElementById("submitPaymentButton");
+
+  if (!token) {
+    alert("Sesi login tidak ditemukan. Silakan login kembali.");
+    kembaliKeLogin();
+    return;
+  }
+
+  if (!purchaseId) {
+    message.textContent = "Nomor pesanan tidak ditemukan. Silakan periksa kembali pesanan Anda.";
+    message.hidden = false;
+    return;
+  }
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    message.textContent = "Silakan pilih bukti pembayaran terlebih dahulu.";
+    message.hidden = false;
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "application/pdf"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    message.textContent = "Format file harus JPG, PNG, atau PDF.";
+    message.hidden = false;
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "Ukuran file maksimal 5 MB.";
+    message.hidden = false;
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Mengirim...";
+  message.hidden = true;
+
+  try {
+    const base64Data = await new Promise(function(resolve, reject) {
+      const reader = new FileReader();
+
+      reader.onload = function() {
+        const result = String(reader.result);
+        resolve(result.split(",")[1]);
+      };
+
+      reader.onerror = function() {
+        reject(new Error("File tidak dapat dibaca."));
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        action: "submitpaymentproof",
+        token: token,
+        purchaseId: purchaseId,
+        fileName: file.name,
+        mimeType: file.type,
+        base64Data: base64Data
+      })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "Bukti pembayaran gagal dikirim.");
+    }
+
+    message.textContent =
+      "Bukti pembayaran berhasil dikirim. Pembayaran sedang menunggu verifikasi Admin.";
+
+    message.style.color = "#237a45";
+    message.hidden = false;
+
+    fileInput.value = "";
+
+    button.textContent = "Bukti Berhasil Dikirim";
+
+    // Simpan status lokal agar siswa tidak mengirim ulang
+    // dari halaman yang sama.
+    sessionStorage.setItem(
+      "sdl_payment_submission_" + purchaseId,
+      "PENDING_VERIFICATION"
+    );
+    await loadStudentRejectedPayments();
+
+  } catch (error) {
+    message.textContent = "Gagal mengirim bukti: " + error.message;
+    message.style.color = "#dc2626";
+    message.hidden = false;
+
+    button.disabled = false;
+    button.textContent = "Kirim Bukti Pembayaran";
+  }
+}
+
+  </script>
+
+</body>
+</html>
