@@ -525,7 +525,7 @@
       <section class="progress-entry">
         <div class="menu-card">
           <h3>Progres Belajar</h3>
-          <p>Pantau penyelesaian materi, hasil PRETEST dan POSTTEST, serta riwayat evaluasimu.</p>
+          <p>Pantau penyelesaian materi dan perkembangan kemampuanmu setelah belajar.</p>
           <button type="button" class="progress-open-btn" id="openProgressReport">Lihat Laporan Perkembangan</button>
         </div>
         <div class="progress-panel" id="progressReportPanel">
@@ -1124,31 +1124,131 @@ async function continueRegistration() {
 
     function safeText(value) { return String(value == null ? "-" : value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
     function scoreValue(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
-    function renderProgressReport(data) {
-      const root = document.getElementById("progressReportResult");
-      const pre = data.assessmentSummary?.pretest || {};
-      const post = data.assessmentSummary?.posttest || {};
-      const progress = data.progress || {};
-      const history = Array.isArray(data.attemptHistory) ? data.attemptHistory : [];
-      const preScore = pre.bestScore == null ? null : scoreValue(pre.bestScore);
-      const postScore = post.bestScore == null ? null : scoreValue(post.bestScore);
-      const pct = Math.max(0, Math.min(100, scoreValue(progress.completionPercentage)));
-      const bar = (label, score) => `<div><div class="score-bar-label"><span>${label}</span><strong>${score == null ? "Belum tersedia" : score.toLocaleString("id-ID")}</strong></div><div class="score-bar"><span style="width:${score == null ? 0 : Math.max(0,Math.min(100,score))}%"></span></div></div>`;
-      const rows = history.map(item => `<tr><td>${safeText(item.assessmentType)}</td><td>${safeText(item.attemptNumber)}</td><td>${item.score == null ? "-" : safeText(scoreValue(item.score).toLocaleString("id-ID"))}</td><td>${safeText(item.status)}</td><td>${item.passed ? '<span class="progress-pill">Lulus</span>' : (item.passed === false ? "Belum lulus" : "-")}</td></tr>`).join("");
-      root.innerHTML = `
-        <div class="progress-summary-grid">
-          <div class="progress-stat"><small>Penyelesaian materi wajib</small><strong>${safeText(progress.requiredContentsDone)} / ${safeText(progress.requiredContentsTotal)}</strong><div class="progress-track"><span style="width:${pct}%"></span></div><small>${pct}% selesai</small></div>
-          <div class="progress-stat"><small>Nilai terbaik PRETEST</small><strong>${preScore == null ? "-" : preScore.toLocaleString("id-ID")}</strong><small>${safeText(pre.submittedAttempts || 0)} percobaan terkirim</small></div>
-          <div class="progress-stat"><small>Nilai terbaik POSTTEST</small><strong>${postScore == null ? "-" : postScore.toLocaleString("id-ID")}</strong><small>${safeText(post.submittedAttempts || 0)} percobaan terkirim</small></div>
-        </div>
-        <div class="progress-columns">
-          <div class="progress-card"><h4>Perbandingan nilai terbaik</h4><div class="score-bars">${bar("PRETEST",preScore)}${bar("POSTTEST",postScore)}</div><div class="score-row"><span>Perubahan nilai</span><strong>${data.assessmentSummary?.scoreImprovement == null ? "-" : safeText(data.assessmentSummary.scoreImprovement) + " poin"}</strong></div><small>${safeText(data.assessmentSummary?.developmentStatus || "Belum tersedia")}</small></div>
-          <div class="progress-card"><h4>Ringkasan percobaan</h4><div class="score-row"><span>PRETEST</span><strong>${safeText(pre.attemptsUsed || 0)} / ${safeText(pre.maxAttempts || 0)}</strong></div><div class="score-row"><span>POSTTEST</span><strong>${safeText(post.attemptsUsed || 0)} / ${safeText(post.maxAttempts || 0)}</strong></div><div class="score-row"><span>Status pembelajaran</span><strong>${safeText(progress.status || "-")}</strong></div></div>
-        </div>
-        <div class="progress-card"><h4>Riwayat seluruh percobaan</h4><div class="attempt-table-wrap"><table class="attempt-table"><thead><tr><th>Evaluasi</th><th>Percobaan</th><th>Nilai</th><th>Status</th><th>Hasil</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Belum ada riwayat evaluasi.</td></tr>'}</tbody></table></div></div>
-        <div class="progress-note">${pct === 100 ? "Seluruh materi wajib telah diselesaikan." : "Masih ada materi wajib yang perlu diselesaikan."} Nilai terbaik PRETEST dan POSTTEST dihitung dari percobaan yang telah dikirimkan.</div>`;
-      root.hidden = false;
+
+function renderProgressReport(data) {
+  const root = document.getElementById("progressReportResult");
+
+  const summary = data.assessmentSummary || {};
+  const progress = data.progress || {};
+  const comparison = summary.scoreComparison || {};
+
+  // Mengambil nilai awal dan nilai akhir.
+  const initialScore = comparison.pretestFirst
+    ? Number(comparison.pretestFirst.score)
+    : null;
+
+  const finalScore = comparison.posttestLast
+    ? Number(comparison.posttestLast.score)
+    : null;
+
+  const validInitial = Number.isFinite(initialScore);
+  const validFinal = Number.isFinite(finalScore);
+
+  const pct = Math.max(
+    0,
+    Math.min(100, Number(progress.completionPercentage) || 0)
+  );
+
+  // Menentukan keterangan perkembangan.
+  let developmentText = "Belum tersedia";
+  let developmentColor = "#64748b";
+  let improvementText = "-";
+
+  if (validInitial && validFinal) {
+    const difference = finalScore - initialScore;
+
+    improvementText =
+      (difference > 0 ? "+" : "") +
+      difference.toLocaleString("id-ID") +
+      " poin";
+
+    if (difference > 0) {
+      developmentText = "Kemampuan meningkat";
+      developmentColor = "#187344";
+    } else if (difference < 0) {
+      developmentText = "Perlu penguatan materi";
+      developmentColor = "#b45309";
+    } else {
+      developmentText = "Kemampuan tetap";
+      developmentColor = "#64748b";
     }
+  } else if (validInitial && !validFinal) {
+    developmentText = "Menunggu evaluasi pasca belajar";
+  } else if (!validInitial && validFinal) {
+    developmentText = "Data kemampuan awal belum tersedia";
+  }
+
+  const formatScore = value => {
+    return value == null
+      ? "Belum tersedia"
+      : value.toLocaleString("id-ID");
+  };
+
+  root.innerHTML = `
+    <div class="progress-summary-grid">
+
+      <div class="progress-stat">
+        <small>Penyelesaian materi wajib</small>
+        <strong>
+          ${safeText(progress.requiredContentsDone ?? 0)}
+          /
+          ${safeText(progress.requiredContentsTotal ?? 0)}
+        </strong>
+        <div class="progress-track">
+          <span style="width:${pct}%"></span>
+        </div>
+        <small>${pct}% selesai</small>
+      </div>
+
+      <div class="progress-stat">
+        <small>Kemampuan Awal Siswa</small>
+        <strong>
+          ${formatScore(validInitial ? initialScore : null)}
+        </strong>
+        <small>Sebelum mengikuti pembelajaran</small>
+      </div>
+
+      <div class="progress-stat">
+        <small>Kemampuan Siswa Pasca Belajar</small>
+        <strong>
+          ${formatScore(validFinal ? finalScore : null)}
+        </strong>
+        <small>Setelah mengikuti pembelajaran</small>
+      </div>
+
+    </div>
+
+    <div class="progress-card">
+      <h4>Perkembangan Kemampuan</h4>
+
+      <div class="score-row">
+        <span>Perubahan nilai</span>
+        <strong>${improvementText}</strong>
+      </div>
+
+      <div class="progress-note"
+           style="color:${developmentColor}">
+        <strong>${developmentText}</strong>
+      </div>
+    </div>
+
+    <div class="progress-note">
+      ${
+        pct === 100
+          ? "Seluruh materi wajib telah diselesaikan."
+          : "Masih ada materi wajib yang perlu diselesaikan."
+      }
+      ${
+        !validInitial || !validFinal
+          ? " Hasil perkembangan kemampuan akan ditampilkan setelah evaluasi yang diperlukan tersedia."
+          : ""
+      }
+    </div>
+  `;
+
+  root.hidden = false;
+}
+
 
     async function fetchProgressReport() {
       const enrollmentId = document.getElementById("progressEnrollment").value;
