@@ -1103,7 +1103,17 @@ async function continueRegistration() {
         }
         progressLessons = lessons;
         lessonSelect.replaceChildren(new Option(lessons.length ? "Pilih materi / pertemuan" : "Belum ada materi terbit", ""));
-        lessons.forEach(lesson => lessonSelect.add(new Option(lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || lesson.lessonId, lesson.lessonId)));
+        lessons.forEach(lesson => {
+  const lessonId = lesson.lesson_id || lesson.lessonId;
+  const lessonTitle =
+    lesson.lesson_title ||
+    lesson.lessonTitle ||
+    lesson.title ||
+    lesson.lessonName ||
+    lessonId;
+
+  lessonSelect.add(new Option(lessonTitle, lessonId));
+});
         lessonSelect.disabled = !lessons.length;
         setProgressStatus(lessons.length ? "Pilih materi, lalu tekan Tampilkan." : "Tidak ditemukan materi terbit untuk program ini.");
       } catch (error) {
