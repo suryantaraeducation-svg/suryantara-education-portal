@@ -386,7 +386,20 @@
     .learning-lesson-title { font-weight:700; color:#142b52; }
     .learning-lesson-meta { color:#64748b; font-size:12px; margin-top:5px; }
     .learning-empty { padding:16px; border-radius:9px; background:#f5f7fb; color:#64748b; font-size:14px; }
-    @media(max-width:700px) { .learning-controls { grid-template-columns:1fr; } .learning-panel { padding:15px; } .learning-lesson { align-items:flex-start; flex-direction:column; } }
+    .learning-lesson-main { flex:1; min-width:0; }
+    .learning-detail-btn { border:1px solid #142b52; border-radius:7px; padding:9px 13px; background:#fff; color:#142b52; font-weight:700; cursor:pointer; }
+    .learning-detail-panel { display:none; margin-top:18px; padding:18px; border:1px solid #e5eaf2; border-radius:11px; background:#fbfcfe; }
+    .learning-detail-panel.visible { display:block; }
+    .learning-detail-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .learning-content-list { display:grid; gap:12px; margin-top:14px; }
+    .learning-content-item { padding:15px; background:#fff; border:1px solid #e5eaf2; border-radius:9px; }
+    .learning-content-item h4 { margin:0 0 8px; color:#142b52; }
+    .learning-content-meta { display:flex; flex-wrap:wrap; gap:7px; margin:8px 0; }
+    .learning-tag { display:inline-block; padding:4px 8px; border-radius:20px; background:#eef3fa; color:#345783; font-size:11px; font-weight:700; }
+    .learning-tag.done { background:#eaf7ef; color:#187344; }
+    .learning-content-body { color:#475569; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:10px; }
+    .learning-content-link { display:inline-block; margin-top:10px; color:#1d4ed8; font-weight:700; font-size:13px; }
+    @media(max-width:700px) { .learning-controls { grid-template-columns:1fr; } .learning-panel { padding:15px; } .learning-lesson { align-items:flex-start; flex-direction:column; } .learning-detail-heading { flex-direction:column; } }
     .progress-panel.visible { display:block; }
     .progress-controls { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; margin:16px 0 20px; }
     .progress-controls label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
@@ -545,6 +558,16 @@
         </div>
         <p class="progress-status" id="learningMaterialsStatus" aria-live="polite">Memuat program pembelajaran aktif...</p>
         <div class="learning-list" id="learningMaterialsList"></div>
+        <section class="learning-detail-panel" id="learningLessonDetailPanel" aria-live="polite">
+          <div class="learning-detail-heading">
+            <div>
+              <h3 id="learningLessonDetailTitle">Detail Pertemuan</h3>
+              <p class="learning-lesson-meta" id="learningLessonDetailStatus"></p>
+            </div>
+            <button type="button" class="learning-detail-btn" id="closeLearningLessonDetail">Tutup Detail</button>
+          </div>
+          <div class="learning-content-list" id="learningLessonContentList"></div>
+        </section>
       </section>
 
       <section class="progress-entry">
@@ -1070,9 +1093,16 @@ async function continueRegistration() {
 
     // DAFTAR MATERI PEMBELAJARAN SISWA
     let learningEnrollments = [];
+    let currentLearningEnrollmentId = "";
 
     function setLearningMaterialsStatus(message) {
       document.getElementById("learningMaterialsStatus").textContent = message;
+    }
+
+    function closeLearningLessonDetail() {
+      const panel = document.getElementById("learningLessonDetailPanel");
+      panel.classList.remove("visible");
+      document.getElementById("learningLessonContentList").replaceChildren();
     }
 
     async function initializeLearningMaterials() {
@@ -1080,6 +1110,7 @@ async function continueRegistration() {
       const list = document.getElementById("learningMaterialsList");
       select.disabled = true;
       list.replaceChildren();
+      closeLearningLessonDetail();
       setLearningMaterialsStatus("Memuat program pembelajaran aktif...");
 
       try {
@@ -1109,6 +1140,8 @@ async function continueRegistration() {
       const enrollmentId = document.getElementById("learningEnrollment").value;
       const list = document.getElementById("learningMaterialsList");
       list.replaceChildren();
+      closeLearningLessonDetail();
+      currentLearningEnrollmentId = enrollmentId;
 
       if (!enrollmentId) {
         setLearningMaterialsStatus("Silakan pilih program pembelajaran terlebih dahulu.");
@@ -1154,13 +1187,15 @@ async function continueRegistration() {
         }
 
         lessons.forEach((lesson, index) => {
-          const title = lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || lesson.lesson_id || lesson.lessonId || "Materi " + (index + 1);
+          const lessonId = lesson.lesson_id || lesson.lessonId;
+          const title = lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || lessonId || "Materi " + (index + 1);
           const meeting = lesson.meeting_no || lesson.meetingNo;
           const phaseName = lesson.phase_title || lesson.phaseTitle || lesson.phase_name || lesson.phaseName;
           const item = document.createElement("div");
           item.className = "learning-lesson";
 
           const info = document.createElement("div");
+          info.className = "learning-lesson-main";
           const heading = document.createElement("div");
           heading.className = "learning-lesson-title";
           heading.textContent = (meeting ? "Pertemuan " + meeting + " — " : "") + title;
@@ -1173,16 +1208,132 @@ async function continueRegistration() {
             info.appendChild(meta);
           }
 
-          const label = document.createElement("span");
-          label.className = "learning-lesson-meta";
-          label.textContent = "Materi tersedia";
-          item.append(info, label);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "learning-detail-btn";
+          button.textContent = "Buka Materi";
+          button.disabled = !lessonId;
+          button.addEventListener("click", () => loadLearningLessonDetails(lessonId, title, button));
+          item.append(info, button);
           list.appendChild(item);
         });
 
         setLearningMaterialsStatus(lessons.length + " materi/pertemuan ditemukan.");
       } catch (error) {
         setLearningMaterialsStatus("Gagal memuat materi: " + error.message);
+      }
+    }
+
+    function getLearningContentArray(data) {
+      if (Array.isArray(data.contents)) return data.contents;
+      if (Array.isArray(data.content)) return data.content;
+      if (Array.isArray(data.data?.contents)) return data.data.contents;
+      if (Array.isArray(data.data?.content)) return data.data.content;
+      return [];
+    }
+
+    function renderLearningLessonDetails(data, lessonTitle) {
+      const panel = document.getElementById("learningLessonDetailPanel");
+      const contentList = document.getElementById("learningLessonContentList");
+      const contents = getLearningContentArray(data);
+      const summary = data.summary || data.data?.summary || {};
+
+      document.getElementById("learningLessonDetailTitle").textContent = lessonTitle;
+      const requiredDone = summary.requiredContentsDone ?? data.requiredContentsDone;
+      const requiredTotal = summary.requiredContentsTotal ?? data.requiredContentsTotal;
+      document.getElementById("learningLessonDetailStatus").textContent =
+        requiredDone != null && requiredTotal != null
+          ? "Materi wajib selesai: " + requiredDone + " dari " + requiredTotal
+          : contents.length + " konten pembelajaran";
+
+      contentList.replaceChildren();
+      if (!contents.length) {
+        const empty = document.createElement("div");
+        empty.className = "learning-empty";
+        empty.textContent = "Belum ada konten pembelajaran yang diterbitkan untuk pertemuan ini.";
+        contentList.appendChild(empty);
+      }
+
+      contents.forEach((content, index) => {
+        const card = document.createElement("article");
+        card.className = "learning-content-item";
+
+        const title = document.createElement("h4");
+        title.textContent = content.title || content.contentTitle || "Materi " + (index + 1);
+        card.appendChild(title);
+
+        const meta = document.createElement("div");
+        meta.className = "learning-content-meta";
+        const type = document.createElement("span");
+        type.className = "learning-tag";
+        type.textContent = String(content.content_type || content.contentType || "MATERI").replace(/_/g, " ");
+        meta.appendChild(type);
+
+        const required = content.is_required ?? content.isRequired;
+        const requiredTag = document.createElement("span");
+        requiredTag.className = "learning-tag";
+        requiredTag.textContent = required === true || String(required).toLowerCase() === "true" ? "Wajib" : "Opsional";
+        meta.appendChild(requiredTag);
+
+        const completed = content.isCompleted ?? content.is_completed ?? content.completed;
+        const status = document.createElement("span");
+        status.className = "learning-tag" + (completed ? " done" : "");
+        status.textContent = completed ? "Selesai" : "Belum selesai";
+        meta.appendChild(status);
+        card.appendChild(meta);
+
+        const bodyText = content.body_text || content.bodyText || content.description || "";
+        if (bodyText) {
+          const body = document.createElement("div");
+          body.className = "learning-content-body";
+          body.textContent = bodyText;
+          card.appendChild(body);
+        }
+
+        const contentUrl = content.content_url || content.contentUrl || content.url || "";
+        if (contentUrl) {
+          try {
+            const url = new URL(contentUrl, window.location.href);
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              const link = document.createElement("a");
+              link.className = "learning-content-link";
+              link.href = url.href;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "Buka konten pembelajaran";
+              card.appendChild(link);
+            }
+          } catch (error) {
+            console.warn("URL konten tidak valid:", error);
+          }
+        }
+
+        contentList.appendChild(card);
+      });
+
+      panel.classList.add("visible");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function loadLearningLessonDetails(lessonId, lessonTitle, button) {
+      if (!currentLearningEnrollmentId || !lessonId) return;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Memuat...";
+      setLearningMaterialsStatus("Mengambil detail materi...");
+      try {
+        const data = await postStudentAction({
+          action: "getstudentlessondetails",
+          enrollmentId: currentLearningEnrollmentId,
+          lessonId: lessonId
+        });
+        renderLearningLessonDetails(data, lessonTitle);
+        setLearningMaterialsStatus("Detail materi berhasil dimuat.");
+      } catch (error) {
+        setLearningMaterialsStatus("Detail materi belum dapat dimuat: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
       }
     }
 
@@ -1195,6 +1346,7 @@ async function continueRegistration() {
     });
     document.getElementById("learningEnrollment").addEventListener("change", loadLearningMaterials);
     document.getElementById("reloadLearningMaterials").addEventListener("click", loadLearningMaterials);
+    document.getElementById("closeLearningLessonDetail").addEventListener("click", closeLearningLessonDetail);
 
     // LAPORAN PERKEMBANGAN BELAJAR SISWA
     let progressEnrollments = [];
