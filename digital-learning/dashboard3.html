@@ -398,6 +398,12 @@
     .learning-tag { display:inline-block; padding:4px 8px; border-radius:20px; background:#eef3fa; color:#345783; font-size:11px; font-weight:700; }
     .learning-tag.done { background:#eaf7ef; color:#187344; }
     .learning-content-body { color:#475569; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:10px; }
+    .learning-reader-panel { margin-top:16px; padding:18px; border:1px solid #dbe4f0; border-radius:12px; background:#f8fafc; }
+    .learning-reader-panel[hidden] { display:none !important; }
+    .learning-reader-body { color:#334155; font-size:15px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; margin:16px 0; }
+    .learning-reader-body iframe { width:100%; min-height:420px; border:0; border-radius:8px; background:#fff; }
+    .learning-reader-body img { max-width:100%; height:auto; border-radius:8px; }
+
     .learning-content-link { display:inline-block; margin-top:10px; color:#1d4ed8; font-weight:700; font-size:13px; }
     @media(max-width:700px) { .learning-controls { grid-template-columns:1fr; } .learning-panel { padding:15px; } .learning-lesson { align-items:flex-start; flex-direction:column; } .learning-detail-heading { flex-direction:column; } }
     .progress-panel.visible { display:block; }
@@ -567,6 +573,17 @@
             <button type="button" class="learning-detail-btn" id="closeLearningLessonDetail">Tutup Detail</button>
           </div>
           <div class="learning-content-list" id="learningLessonContentList"></div>
+          <section class="learning-reader-panel" id="learningReaderPanel" hidden aria-live="polite">
+            <div class="learning-detail-heading">
+              <div>
+                <h3 id="learningReaderTitle">Ruang Baca Materi</h3>
+                <p class="learning-lesson-meta" id="learningReaderStatus"></p>
+              </div>
+              <button type="button" class="learning-detail-btn" id="closeLearningReader">Tutup Materi</button>
+            </div>
+            <div class="learning-reader-body" id="learningReaderBody"></div>
+            <button type="button" class="progress-action-btn" id="completeLearningContent" hidden>Tandai Selesai</button>
+          </section>
         </section>
       </section>
 
@@ -1103,6 +1120,14 @@ async function continueRegistration() {
       const panel = document.getElementById("learningLessonDetailPanel");
       panel.classList.remove("visible");
       document.getElementById("learningLessonContentList").replaceChildren();
+      closeLearningReader();
+    }
+
+    function closeLearningReader() {
+      const reader = document.getElementById("learningReaderPanel");
+      reader.hidden = true;
+      document.getElementById("learningReaderBody").replaceChildren();
+      document.getElementById("completeLearningContent").hidden = true;
     }
 
     async function initializeLearningMaterials() {
@@ -1257,13 +1282,15 @@ async function continueRegistration() {
       contents.forEach((content, index) => {
         const card = document.createElement("article");
         card.className = "learning-content-item";
+        const titleText = content.title || content.contentTitle || "Materi " + (index + 1);
 
         const title = document.createElement("h4");
-        title.textContent = content.title || content.contentTitle || "Materi " + (index + 1);
+        title.textContent = titleText;
         card.appendChild(title);
 
         const meta = document.createElement("div");
         meta.className = "learning-content-meta";
+
         const type = document.createElement("span");
         type.className = "learning-tag";
         type.textContent = String(content.content_type || content.contentType || "MATERI").replace(/_/g, " ");
@@ -1282,31 +1309,12 @@ async function continueRegistration() {
         meta.appendChild(status);
         card.appendChild(meta);
 
-        const bodyText = content.body_text || content.bodyText || content.description || "";
-        if (bodyText) {
-          const body = document.createElement("div");
-          body.className = "learning-content-body";
-          body.textContent = bodyText;
-          card.appendChild(body);
-        }
-
-        const contentUrl = content.content_url || content.contentUrl || content.url || "";
-        if (contentUrl) {
-          try {
-            const url = new URL(contentUrl, window.location.href);
-            if (url.protocol === "https:" || url.protocol === "http:") {
-              const link = document.createElement("a");
-              link.className = "learning-content-link";
-              link.href = url.href;
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
-              link.textContent = "Buka konten pembelajaran";
-              card.appendChild(link);
-            }
-          } catch (error) {
-            console.warn("URL konten tidak valid:", error);
-          }
-        }
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "learning-detail-btn";
+        openButton.textContent = "Buka dan Pelajari";
+        openButton.addEventListener("click", () => openLearningContent(content, titleText));
+        card.appendChild(openButton);
 
         contentList.appendChild(card);
       });
@@ -1315,8 +1323,98 @@ async function continueRegistration() {
       panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    async function recordLearningContentActivity(content, activityType) {
+      const lessonId = content.lesson_id || content.lessonId || window.currentLearningLessonId;
+      const contentId = content.content_id || content.contentId;
+      if (!currentLearningEnrollmentId || !lessonId || !contentId) {
+        throw new Error("Identitas program, pertemuan, atau konten tidak lengkap.");
+      }
+      return postStudentAction({
+        action: "recordlessonactivity",
+        enrollmentId: currentLearningEnrollmentId,
+        lessonId,
+        contentId,
+        activityType,
+        activityValue: "Dibuka melalui ruang baca siswa"
+      });
+    }
+
+    async function openLearningContent(content, titleText) {
+      const reader = document.getElementById("learningReaderPanel");
+      const body = document.getElementById("learningReaderBody");
+      const completeButton = document.getElementById("completeLearningContent");
+      const bodyText = content.body_text || content.bodyText || content.description || "";
+      const contentUrl = content.content_url || content.contentUrl || content.url || "";
+      const completionRule = String(content.completion_rule || content.completionRule || "VIEWED").toUpperCase();
+
+      document.getElementById("learningReaderTitle").textContent = titleText;
+      document.getElementById("learningReaderStatus").textContent = "Memuat materi...";
+      body.replaceChildren();
+      completeButton.hidden = true;
+      reader.hidden = false;
+
+      if (bodyText) {
+        const paragraph = document.createElement("div");
+        paragraph.textContent = bodyText;
+        body.appendChild(paragraph);
+      } else if (contentUrl) {
+        const link = document.createElement("a");
+        link.href = contentUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Buka sumber materi";
+        link.className = "learning-content-link";
+        body.appendChild(link);
+      } else {
+        const empty = document.createElement("p");
+        empty.textContent = "Konten ini belum memiliki teks atau tautan materi.";
+        body.appendChild(empty);
+      }
+
+      try {
+        if (completionRule === "VIEWED") {
+          await recordLearningContentActivity(content, "VIEWED");
+          document.getElementById("learningReaderStatus").textContent = "Materi dibuka dan aktivitas membaca berhasil dicatat.";
+          await refreshLearningLessonDetails();
+        } else {
+          document.getElementById("learningReaderStatus").textContent = "Baca materi sampai selesai, lalu tandai selesai.";
+          completeButton.hidden = false;
+          completeButton.onclick = async () => {
+            completeButton.disabled = true;
+            completeButton.textContent = "Menyimpan...";
+            try {
+              await recordLearningContentActivity(content, "COMPLETED");
+              document.getElementById("learningReaderStatus").textContent = "Penyelesaian materi berhasil dicatat.";
+              completeButton.hidden = true;
+              await refreshLearningLessonDetails();
+            } catch (error) {
+              document.getElementById("learningReaderStatus").textContent = "Gagal menyimpan: " + error.message;
+            } finally {
+              completeButton.disabled = false;
+              completeButton.textContent = "Tandai Selesai";
+            }
+          };
+        }
+      } catch (error) {
+        document.getElementById("learningReaderStatus").textContent = "Gagal mencatat aktivitas: " + error.message;
+      }
+      reader.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function refreshLearningLessonDetails() {
+      if (!window.currentLearningLessonId) return;
+      const data = await postStudentAction({
+        action: "getstudentlessondetails",
+        enrollmentId: currentLearningEnrollmentId,
+        lessonId: window.currentLearningLessonId
+      });
+      renderLearningLessonDetails(data, document.getElementById("learningLessonDetailTitle").textContent);
+    }
+
     async function loadLearningLessonDetails(lessonId, lessonTitle, button) {
       if (!currentLearningEnrollmentId || !lessonId) return;
+      window.currentLearningLessonId = lessonId;
+      closeLearningReader();
       const originalText = button.textContent;
       button.disabled = true;
       button.textContent = "Memuat...";
@@ -1347,6 +1445,7 @@ async function continueRegistration() {
     document.getElementById("learningEnrollment").addEventListener("change", loadLearningMaterials);
     document.getElementById("reloadLearningMaterials").addEventListener("click", loadLearningMaterials);
     document.getElementById("closeLearningLessonDetail").addEventListener("click", closeLearningLessonDetail);
+    document.getElementById("closeLearningReader").addEventListener("click", closeLearningReader);
 
     // LAPORAN PERKEMBANGAN BELAJAR SISWA
     let progressEnrollments = [];
