@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -377,6 +376,46 @@
     .progress-entry { margin-top: 24px; }
     .progress-open-btn,.progress-action-btn { border:0; border-radius:8px; padding:11px 16px; background:#142b52; color:#fff; font-weight:700; cursor:pointer; }
     .progress-panel { display:none; margin-top:20px; background:#fff; border:1px solid #e5eaf2; border-radius:14px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.03); }
+    .learning-panel { display:none; margin-top:20px; background:#fff; border:1px solid #e5eaf2; border-radius:14px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.03); }
+    .learning-panel.visible { display:block; }
+    .learning-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; margin:16px 0; }
+    .learning-controls label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
+    .learning-controls select { width:100%; min-height:42px; padding:9px 10px; border:1px solid #d8e0eb; border-radius:8px; background:#fff; color:#142b52; }
+    .learning-list { display:grid; gap:10px; margin-top:14px; }
+    .learning-lesson { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:15px 16px; border:1px solid #e5eaf2; border-radius:10px; background:#fff; }
+    .learning-lesson-title { font-weight:700; color:#142b52; }
+    .learning-lesson-meta { color:#64748b; font-size:12px; margin-top:5px; }
+    .learning-empty { padding:16px; border-radius:9px; background:#f5f7fb; color:#64748b; font-size:14px; }
+    .learning-lesson-main { flex:1; min-width:0; }
+    .learning-detail-btn { border:1px solid #142b52; border-radius:7px; padding:9px 13px; background:#fff; color:#142b52; font-weight:700; cursor:pointer; }
+    .learning-detail-panel { display:none; margin-top:18px; padding:18px; border:1px solid #e5eaf2; border-radius:11px; background:#fbfcfe; }
+    .learning-detail-panel.visible { display:block; }
+    .learning-detail-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .learning-content-list { display:grid; gap:12px; margin-top:14px; }
+    .learning-content-item { padding:15px; background:#fff; border:1px solid #e5eaf2; border-radius:9px; }
+    .learning-content-item h4 { margin:0 0 8px; color:#142b52; }
+    .learning-content-meta { display:flex; flex-wrap:wrap; gap:7px; margin:8px 0; }
+    .learning-tag { display:inline-block; padding:4px 8px; border-radius:20px; background:#eef3fa; color:#345783; font-size:11px; font-weight:700; }
+    .learning-tag.done { background:#eaf7ef; color:#187344; }
+    .learning-content-body { color:#475569; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; margin-top:10px; }
+    .learning-reader-panel { margin-top:16px; padding:18px; border:1px solid #dbe4f0; border-radius:12px; background:#f8fafc; }
+    .learning-reader-panel[hidden] { display:none !important; }
+    .learning-reader-body { color:#334155; font-size:15px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; margin:16px 0; }
+    .learning-reader-body iframe { width:100%; min-height:420px; border:0; border-radius:8px; background:#fff; }
+    .learning-reader-body img { max-width:100%; height:auto; border-radius:8px; }
+
+    .learning-content-link { display:inline-block; margin-top:10px; color:#1d4ed8; font-weight:700; font-size:13px; }
+    .evaluation-panel { display:none; margin:22px 0; padding:22px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; }
+    .evaluation-panel.visible { display:block; }
+    .evaluation-card { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; margin:12px 0; border:1px solid #e2e8f0; border-radius:10px; }
+    .evaluation-card h4 { margin:0 0 6px; color:#183153; }
+    .evaluation-meta { margin:0; color:#64748b; font-size:13px; }
+    .evaluation-result { margin-top:16px; padding:16px; border-radius:10px; background:#f8fafc; border:1px solid #dbe4f0; }
+    .evaluation-result[hidden] { display:none !important; }
+    .evaluation-question { padding:12px 0; border-bottom:1px solid #e2e8f0; }
+    @media(max-width:700px) { .evaluation-card { align-items:flex-start; flex-direction:column; } }
+
+    @media(max-width:700px) { .learning-controls { grid-template-columns:1fr; } .learning-panel { padding:15px; } .learning-lesson { align-items:flex-start; flex-direction:column; } .learning-detail-heading { flex-direction:column; } }
     .progress-panel.visible { display:block; }
     .progress-controls { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; margin:16px 0 20px; }
     .progress-controls label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
@@ -494,6 +533,7 @@
             Akses materi dan video pembelajaran
             sesuai program belajar yang dimiliki.
           </p>
+          <button type="button" class="progress-open-btn" id="openLearningMaterials">Buka Materi Pembelajaran</button>
         </div>
 
         <div class="menu-card">
@@ -510,6 +550,7 @@
             Ikuti evaluasi pembelajaran dan
             lihat hasil pengerjaan.
           </p>
+          <button type="button" class="progress-open-btn" id="openStudentEvaluations">Buka Evaluasi</button>
         </div>
 
         <div class="menu-card">
@@ -520,6 +561,64 @@
           </p>
         </div>
 
+      </section>
+
+      <section class="evaluation-panel" id="studentEvaluationsPanel">
+        <h2 class="section-title" style="margin-top:0">Evaluasi Pembelajaran</h2>
+        <p class="catalog-description">Pilih program dan pertemuan untuk melihat PRETEST dan POSTTEST yang tersedia.</p>
+        <div class="learning-controls">
+          <div>
+            <label for="evaluationEnrollment">Program pembelajaran</label>
+            <select id="evaluationEnrollment"><option value="">Memuat program...</option></select>
+          </div>
+          <div>
+            <label for="evaluationLesson">Materi / pertemuan</label>
+            <select id="evaluationLesson" disabled><option value="">Pilih program terlebih dahulu</option></select>
+          </div>
+          <button type="button" class="progress-action-btn" id="loadStudentEvaluations">Muat Evaluasi</button>
+        </div>
+        <p class="progress-status" id="studentEvaluationsStatus" aria-live="polite">Pilih program dan pertemuan untuk melihat evaluasi.</p>
+        <div id="studentEvaluationsList"></div>
+        <section class="evaluation-result" id="studentEvaluationAttemptPanel" hidden aria-live="polite">
+          <h3 id="studentEvaluationAttemptTitle">Evaluasi</h3>
+          <p id="studentEvaluationAttemptStatus"></p>
+          <div id="studentEvaluationQuestionPreview"></div>
+        </section>
+      </section>
+
+      <section class="learning-panel" id="learningMaterialsPanel">
+        <h2 class="section-title" style="margin-top:0">Materi Pembelajaran</h2>
+        <p class="catalog-description">Pilih program aktif untuk melihat daftar materi dan pertemuan yang tersedia.</p>
+        <div class="learning-controls">
+          <div>
+            <label for="learningEnrollment">Program pembelajaran</label>
+            <select id="learningEnrollment"><option value="">Memuat program...</option></select>
+          </div>
+          <button type="button" class="progress-action-btn" id="reloadLearningMaterials">Muat Materi</button>
+        </div>
+        <p class="progress-status" id="learningMaterialsStatus" aria-live="polite">Memuat program pembelajaran aktif...</p>
+        <div class="learning-list" id="learningMaterialsList"></div>
+        <section class="learning-detail-panel" id="learningLessonDetailPanel" aria-live="polite">
+          <div class="learning-detail-heading">
+            <div>
+              <h3 id="learningLessonDetailTitle">Detail Pertemuan</h3>
+              <p class="learning-lesson-meta" id="learningLessonDetailStatus"></p>
+            </div>
+            <button type="button" class="learning-detail-btn" id="closeLearningLessonDetail">Tutup Detail</button>
+          </div>
+          <div class="learning-content-list" id="learningLessonContentList"></div>
+          <section class="learning-reader-panel" id="learningReaderPanel" hidden aria-live="polite">
+            <div class="learning-detail-heading">
+              <div>
+                <h3 id="learningReaderTitle">Ruang Baca Materi</h3>
+                <p class="learning-lesson-meta" id="learningReaderStatus"></p>
+              </div>
+              <button type="button" class="learning-detail-btn" id="closeLearningReader">Tutup Materi</button>
+            </div>
+            <div class="learning-reader-body" id="learningReaderBody"></div>
+            <button type="button" class="progress-action-btn" id="completeLearningContent" hidden>Tandai Selesai</button>
+          </section>
+        </section>
       </section>
 
       <section class="progress-entry">
@@ -1042,6 +1141,533 @@ async function continueRegistration() {
       window.location.replace("login.html");
     }
 
+
+    // DAFTAR MATERI PEMBELAJARAN SISWA
+    let learningEnrollments = [];
+    let currentLearningEnrollmentId = "";
+
+    function setLearningMaterialsStatus(message) {
+      document.getElementById("learningMaterialsStatus").textContent = message;
+    }
+
+    function closeLearningLessonDetail() {
+      const panel = document.getElementById("learningLessonDetailPanel");
+      panel.classList.remove("visible");
+      document.getElementById("learningLessonContentList").replaceChildren();
+      closeLearningReader();
+    }
+
+    function closeLearningReader() {
+      const reader = document.getElementById("learningReaderPanel");
+      reader.hidden = true;
+      document.getElementById("learningReaderBody").replaceChildren();
+      document.getElementById("completeLearningContent").hidden = true;
+    }
+
+    async function initializeLearningMaterials() {
+      const select = document.getElementById("learningEnrollment");
+      const list = document.getElementById("learningMaterialsList");
+      select.disabled = true;
+      list.replaceChildren();
+      closeLearningLessonDetail();
+      setLearningMaterialsStatus("Memuat program pembelajaran aktif...");
+
+      try {
+        const data = await postStudentAction({ action: "getstudentactiveenrollments" });
+        learningEnrollments = Array.isArray(data.enrollments) ? data.enrollments : [];
+        select.replaceChildren();
+
+        if (!learningEnrollments.length) {
+          select.add(new Option("Belum ada program aktif", ""));
+          setLearningMaterialsStatus("Belum ditemukan program pembelajaran aktif pada akun ini.");
+          return;
+        }
+
+        select.add(new Option("Pilih program pembelajaran", ""));
+        learningEnrollments.forEach(item => {
+          select.add(new Option(item.productName || item.productId, item.enrollmentId));
+        });
+        select.disabled = false;
+        setLearningMaterialsStatus("Pilih program pembelajaran untuk menampilkan daftar materi.");
+      } catch (error) {
+        select.replaceChildren(new Option("Gagal memuat program", ""));
+        setLearningMaterialsStatus("Gagal memuat program: " + error.message);
+      }
+    }
+
+    async function loadLearningMaterials() {
+      const enrollmentId = document.getElementById("learningEnrollment").value;
+      const list = document.getElementById("learningMaterialsList");
+      list.replaceChildren();
+      closeLearningLessonDetail();
+      currentLearningEnrollmentId = enrollmentId;
+
+      if (!enrollmentId) {
+        setLearningMaterialsStatus("Silakan pilih program pembelajaran terlebih dahulu.");
+        return;
+      }
+
+      const enrollment = learningEnrollments.find(item => item.enrollmentId === enrollmentId);
+      if (!enrollment) {
+        setLearningMaterialsStatus("Data program tidak ditemukan. Muat ulang daftar program.");
+        return;
+      }
+
+      setLearningMaterialsStatus("Mengambil daftar materi...");
+      try {
+        const phaseResult = await postStudentAction({
+          action: "getlearningphases",
+          productId: enrollment.productId
+        });
+        const phases = Array.isArray(phaseResult.data) ? phaseResult.data : [];
+        let lessons = [];
+
+        if (phases.length) {
+          const results = await Promise.all(phases.map(phase =>
+            postStudentAction({
+              action: "getlessons",
+              productId: enrollment.productId,
+              phaseId: phase.phaseId
+            }).then(result => Array.isArray(result.data) ? result.data : [])
+          ));
+          lessons = results.flat();
+        } else {
+          const result = await postStudentAction({
+            action: "getlessons",
+            productId: enrollment.productId,
+            phaseId: ""
+          });
+          lessons = Array.isArray(result.data) ? result.data : [];
+        }
+
+        if (!lessons.length) {
+          setLearningMaterialsStatus("Belum ada materi yang diterbitkan untuk program ini.");
+          return;
+        }
+
+        lessons.forEach((lesson, index) => {
+          const lessonId = lesson.lesson_id || lesson.lessonId;
+          const title = lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || lessonId || "Materi " + (index + 1);
+          const meeting = lesson.meeting_no || lesson.meetingNo;
+          const phaseName = lesson.phase_title || lesson.phaseTitle || lesson.phase_name || lesson.phaseName;
+          const item = document.createElement("div");
+          item.className = "learning-lesson";
+
+          const info = document.createElement("div");
+          info.className = "learning-lesson-main";
+          const heading = document.createElement("div");
+          heading.className = "learning-lesson-title";
+          heading.textContent = (meeting ? "Pertemuan " + meeting + " — " : "") + title;
+          info.appendChild(heading);
+
+          if (phaseName) {
+            const meta = document.createElement("div");
+            meta.className = "learning-lesson-meta";
+            meta.textContent = phaseName;
+            info.appendChild(meta);
+          }
+
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "learning-detail-btn";
+          button.textContent = "Buka Materi";
+          button.disabled = !lessonId;
+          button.addEventListener("click", () => loadLearningLessonDetails(lessonId, title, button));
+          item.append(info, button);
+          list.appendChild(item);
+        });
+
+        setLearningMaterialsStatus(lessons.length + " materi/pertemuan ditemukan.");
+      } catch (error) {
+        setLearningMaterialsStatus("Gagal memuat materi: " + error.message);
+      }
+    }
+
+    function getLearningContentArray(data) {
+      if (Array.isArray(data.contents)) return data.contents;
+      if (Array.isArray(data.content)) return data.content;
+      if (Array.isArray(data.data?.contents)) return data.data.contents;
+      if (Array.isArray(data.data?.content)) return data.data.content;
+      return [];
+    }
+
+    function renderLearningLessonDetails(data, lessonTitle) {
+      const panel = document.getElementById("learningLessonDetailPanel");
+      const contentList = document.getElementById("learningLessonContentList");
+      const contents = getLearningContentArray(data);
+      const summary = data.summary || data.data?.summary || {};
+
+      document.getElementById("learningLessonDetailTitle").textContent = lessonTitle;
+      const requiredDone = summary.requiredContentsDone ?? data.requiredContentsDone;
+      const requiredTotal = summary.requiredContentsTotal ?? data.requiredContentsTotal;
+      document.getElementById("learningLessonDetailStatus").textContent =
+        requiredDone != null && requiredTotal != null
+          ? "Materi wajib selesai: " + requiredDone + " dari " + requiredTotal
+          : contents.length + " konten pembelajaran";
+
+      contentList.replaceChildren();
+      if (!contents.length) {
+        const empty = document.createElement("div");
+        empty.className = "learning-empty";
+        empty.textContent = "Belum ada konten pembelajaran yang diterbitkan untuk pertemuan ini.";
+        contentList.appendChild(empty);
+      }
+
+      contents.forEach((content, index) => {
+        const card = document.createElement("article");
+        card.className = "learning-content-item";
+        const titleText = content.title || content.contentTitle || "Materi " + (index + 1);
+
+        const title = document.createElement("h4");
+        title.textContent = titleText;
+        card.appendChild(title);
+
+        const meta = document.createElement("div");
+        meta.className = "learning-content-meta";
+
+        const type = document.createElement("span");
+        type.className = "learning-tag";
+        type.textContent = String(content.content_type || content.contentType || "MATERI").replace(/_/g, " ");
+        meta.appendChild(type);
+
+        const required = content.is_required ?? content.isRequired;
+        const requiredTag = document.createElement("span");
+        requiredTag.className = "learning-tag";
+        requiredTag.textContent = required === true || String(required).toLowerCase() === "true" ? "Wajib" : "Opsional";
+        meta.appendChild(requiredTag);
+
+        const completed = content.isCompleted ?? content.is_completed ?? content.completed;
+        const status = document.createElement("span");
+        status.className = "learning-tag" + (completed ? " done" : "");
+        status.textContent = completed ? "Selesai" : "Belum selesai";
+        meta.appendChild(status);
+        card.appendChild(meta);
+
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "learning-detail-btn";
+        openButton.textContent = "Buka dan Pelajari";
+        openButton.addEventListener("click", () => openLearningContent(content, titleText));
+        card.appendChild(openButton);
+
+        contentList.appendChild(card);
+      });
+
+      panel.classList.add("visible");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function recordLearningContentActivity(content, activityType) {
+      const lessonId = content.lesson_id || content.lessonId || window.currentLearningLessonId;
+      const contentId = content.content_id || content.contentId;
+      if (!currentLearningEnrollmentId || !lessonId || !contentId) {
+        throw new Error("Identitas program, pertemuan, atau konten tidak lengkap.");
+      }
+      return postStudentAction({
+        action: "recordlessonactivity",
+        enrollmentId: currentLearningEnrollmentId,
+        lessonId,
+        contentId,
+        activityType,
+        activityValue: "Dibuka melalui ruang baca siswa"
+      });
+    }
+
+    async function openLearningContent(content, titleText) {
+      const reader = document.getElementById("learningReaderPanel");
+      const body = document.getElementById("learningReaderBody");
+      const completeButton = document.getElementById("completeLearningContent");
+      const bodyText = content.body_text || content.bodyText || content.description || "";
+      const contentUrl = content.content_url || content.contentUrl || content.url || "";
+      const completionRule = String(content.completion_rule || content.completionRule || "VIEWED").toUpperCase();
+
+      document.getElementById("learningReaderTitle").textContent = titleText;
+      document.getElementById("learningReaderStatus").textContent = "Memuat materi...";
+      body.replaceChildren();
+      completeButton.hidden = true;
+      reader.hidden = false;
+
+      if (bodyText) {
+        const paragraph = document.createElement("div");
+        paragraph.textContent = bodyText;
+        body.appendChild(paragraph);
+      } else if (contentUrl) {
+        const link = document.createElement("a");
+        link.href = contentUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Buka sumber materi";
+        link.className = "learning-content-link";
+        body.appendChild(link);
+      } else {
+        const empty = document.createElement("p");
+        empty.textContent = "Konten ini belum memiliki teks atau tautan materi.";
+        body.appendChild(empty);
+      }
+
+      try {
+        if (completionRule === "VIEWED") {
+          await recordLearningContentActivity(content, "VIEWED");
+          document.getElementById("learningReaderStatus").textContent = "Materi dibuka dan aktivitas membaca berhasil dicatat.";
+          await refreshLearningLessonDetails();
+        } else {
+          document.getElementById("learningReaderStatus").textContent = "Baca materi sampai selesai, lalu tandai selesai.";
+          completeButton.hidden = false;
+          completeButton.onclick = async () => {
+            completeButton.disabled = true;
+            completeButton.textContent = "Menyimpan...";
+            try {
+              await recordLearningContentActivity(content, "COMPLETED");
+              document.getElementById("learningReaderStatus").textContent = "Penyelesaian materi berhasil dicatat.";
+              completeButton.hidden = true;
+              await refreshLearningLessonDetails();
+            } catch (error) {
+              document.getElementById("learningReaderStatus").textContent = "Gagal menyimpan: " + error.message;
+            } finally {
+              completeButton.disabled = false;
+              completeButton.textContent = "Tandai Selesai";
+            }
+          };
+        }
+      } catch (error) {
+        document.getElementById("learningReaderStatus").textContent = "Gagal mencatat aktivitas: " + error.message;
+      }
+      reader.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function refreshLearningLessonDetails() {
+      if (!window.currentLearningLessonId) return;
+      const data = await postStudentAction({
+        action: "getstudentlessondetails",
+        enrollmentId: currentLearningEnrollmentId,
+        lessonId: window.currentLearningLessonId
+      });
+      renderLearningLessonDetails(data, document.getElementById("learningLessonDetailTitle").textContent);
+    }
+
+    async function loadLearningLessonDetails(lessonId, lessonTitle, button) {
+      if (!currentLearningEnrollmentId || !lessonId) return;
+      window.currentLearningLessonId = lessonId;
+      closeLearningReader();
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "Memuat...";
+      setLearningMaterialsStatus("Mengambil detail materi...");
+      try {
+        const data = await postStudentAction({
+          action: "getstudentlessondetails",
+          enrollmentId: currentLearningEnrollmentId,
+          lessonId: lessonId
+        });
+        renderLearningLessonDetails(data, lessonTitle);
+        setLearningMaterialsStatus("Detail materi berhasil dimuat.");
+      } catch (error) {
+        setLearningMaterialsStatus("Detail materi belum dapat dimuat: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
+    document.getElementById("openLearningMaterials").addEventListener("click", function() {
+      const panel = document.getElementById("learningMaterialsPanel");
+      panel.classList.toggle("visible");
+      if (panel.classList.contains("visible") && !learningEnrollments.length) {
+        initializeLearningMaterials();
+      }
+    });
+    document.getElementById("learningEnrollment").addEventListener("change", loadLearningMaterials);
+    document.getElementById("reloadLearningMaterials").addEventListener("click", loadLearningMaterials);
+    document.getElementById("closeLearningLessonDetail").addEventListener("click", closeLearningLessonDetail);
+    document.getElementById("closeLearningReader").addEventListener("click", closeLearningReader);
+
+
+    // EVALUASI PEMBELAJARAN SISWA
+    let evaluationEnrollments = [];
+    let evaluationLessons = [];
+
+    function setStudentEvaluationsStatus(message) {
+      document.getElementById("studentEvaluationsStatus").textContent = message;
+    }
+
+    async function initializeStudentEvaluations() {
+      const select = document.getElementById("evaluationEnrollment");
+      select.disabled = true;
+      setStudentEvaluationsStatus("Memuat program pembelajaran aktif...");
+      try {
+        const data = await postStudentAction({ action: "getstudentactiveenrollments" });
+        evaluationEnrollments = Array.isArray(data.enrollments) ? data.enrollments : [];
+        select.replaceChildren();
+        if (!evaluationEnrollments.length) {
+          select.add(new Option("Belum ada program aktif", ""));
+          setStudentEvaluationsStatus("Belum ditemukan program pembelajaran aktif.");
+          return;
+        }
+        select.add(new Option("Pilih program pembelajaran", ""));
+        evaluationEnrollments.forEach(item => {
+          select.add(new Option(item.productName || item.productId, item.enrollmentId));
+        });
+        select.disabled = false;
+        setStudentEvaluationsStatus("Pilih program dan pertemuan, lalu muat evaluasi.");
+      } catch (error) {
+        select.replaceChildren(new Option("Gagal memuat program", ""));
+        setStudentEvaluationsStatus("Gagal memuat program: " + error.message);
+      }
+    }
+
+    async function loadStudentEvaluationLessons() {
+      const enrollmentId = document.getElementById("evaluationEnrollment").value;
+      const lessonSelect = document.getElementById("evaluationLesson");
+      lessonSelect.disabled = true;
+      lessonSelect.replaceChildren(new Option("Memuat pertemuan...", ""));
+      document.getElementById("studentEvaluationsList").replaceChildren();
+      document.getElementById("studentEvaluationAttemptPanel").hidden = true;
+      if (!enrollmentId) {
+        lessonSelect.replaceChildren(new Option("Pilih program terlebih dahulu", ""));
+        setStudentEvaluationsStatus("Silakan pilih program pembelajaran.");
+        return;
+      }
+      const enrollment = evaluationEnrollments.find(item => item.enrollmentId === enrollmentId);
+      if (!enrollment) {
+        setStudentEvaluationsStatus("Data program tidak ditemukan.");
+        return;
+      }
+      try {
+        const phaseResult = await postStudentAction({ action: "getlearningphases", productId: enrollment.productId });
+        const phases = Array.isArray(phaseResult.data) ? phaseResult.data : [];
+        let lessons = [];
+        if (phases.length) {
+          const results = await Promise.all(phases.map(phase =>
+            postStudentAction({ action: "getlessons", productId: enrollment.productId, phaseId: phase.phaseId })
+              .then(result => Array.isArray(result.data) ? result.data : [])
+          ));
+          lessons = results.flat();
+        } else {
+          const result = await postStudentAction({ action: "getlessons", productId: enrollment.productId, phaseId: "" });
+          lessons = Array.isArray(result.data) ? result.data : [];
+        }
+        evaluationLessons = lessons;
+        lessonSelect.replaceChildren(new Option(lessons.length ? "Pilih materi / pertemuan" : "Belum ada pertemuan terbit", ""));
+        lessons.forEach(lesson => {
+          const id = lesson.lesson_id || lesson.lessonId;
+          const title = lesson.lesson_title || lesson.lessonTitle || lesson.title || lesson.lessonName || id;
+          if (id) lessonSelect.add(new Option(title, id));
+        });
+        lessonSelect.disabled = !lessons.length;
+        setStudentEvaluationsStatus(lessons.length ? "Pilih pertemuan, lalu tekan Muat Evaluasi." : "Tidak ditemukan pertemuan terbit.");
+      } catch (error) {
+        lessonSelect.replaceChildren(new Option("Gagal memuat pertemuan", ""));
+        setStudentEvaluationsStatus("Gagal memuat pertemuan: " + error.message);
+      }
+    }
+
+    async function loadStudentEvaluations() {
+      const enrollmentId = document.getElementById("evaluationEnrollment").value;
+      const lessonId = document.getElementById("evaluationLesson").value;
+      const list = document.getElementById("studentEvaluationsList");
+      list.replaceChildren();
+      document.getElementById("studentEvaluationAttemptPanel").hidden = true;
+      if (!enrollmentId || !lessonId) {
+        setStudentEvaluationsStatus("Pilih program dan pertemuan terlebih dahulu.");
+        return;
+      }
+      setStudentEvaluationsStatus("Memeriksa ketersediaan evaluasi...");
+      const button = document.getElementById("loadStudentEvaluations");
+      button.disabled = true;
+      try {
+        const data = await postStudentAction({ action: "getstudentlearningprogress", enrollmentId, lessonId });
+        const summary = data.assessmentSummary || {};
+        const types = [
+          { type: "PRETEST", label: "Kemampuan Awal Siswa", ids: summary.pretest?.assessmentIds || [] },
+          { type: "POSTTEST", label: "Kemampuan Siswa Pasca Belajar", ids: summary.posttest?.assessmentIds || [] }
+        ];
+        const available = types.flatMap(group => group.ids.map(id => ({ assessmentId: id, type: group.type, label: group.label })));
+        if (!available.length) {
+          setStudentEvaluationsStatus("Belum ada PRETEST atau POSTTEST yang diterbitkan untuk pertemuan ini.");
+          return;
+        }
+        available.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "evaluation-card";
+          const info = document.createElement("div");
+          const title = document.createElement("h4");
+          title.textContent = item.label;
+          const meta = document.createElement("p");
+          meta.className = "evaluation-meta";
+          const used = item.type === "PRETEST" ? summary.pretest?.attemptsUsed : summary.posttest?.attemptsUsed;
+          const max = item.type === "PRETEST" ? summary.pretest?.maxAttempts : summary.posttest?.maxAttempts;
+          meta.textContent = item.type + " • Percobaan digunakan: " + (used || 0) + " dari " + (max || 0);
+          info.append(title, meta);
+          const start = document.createElement("button");
+          start.type = "button";
+          start.className = "learning-detail-btn";
+          start.textContent = "Mulai Evaluasi";
+          start.addEventListener("click", () => startStudentEvaluation(enrollmentId, item, start));
+          card.append(info, start);
+          list.appendChild(card);
+        });
+        setStudentEvaluationsStatus(available.length + " evaluasi ditemukan. Aturan akses tetap diperiksa oleh server saat siswa memulai evaluasi.");
+      } catch (error) {
+        setStudentEvaluationsStatus("Evaluasi belum dapat dimuat: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function startStudentEvaluation(enrollmentId, item, button) {
+      const original = button.textContent;
+      button.disabled = true;
+      button.textContent = "Memulai...";
+      setStudentEvaluationsStatus("Meminta akses evaluasi kepada server...");
+      try {
+        const started = await postStudentAction({
+          action: "startstudentassessment",
+          enrollmentId,
+          assessmentId: item.assessmentId
+        });
+        const attemptId = started.attemptId || started.data?.attemptId;
+        if (!attemptId) throw new Error("Server tidak mengembalikan ID percobaan evaluasi.");
+        const questions = await postStudentAction({
+          action: "getstudentassessmentquestions",
+          attemptId
+        });
+        const questionItems = Array.isArray(questions.questions) ? questions.questions : [];
+        const panel = document.getElementById("studentEvaluationAttemptPanel");
+        document.getElementById("studentEvaluationAttemptTitle").textContent = item.label;
+        document.getElementById("studentEvaluationAttemptStatus").textContent =
+          "Percobaan berhasil dimulai. " + questionItems.length + " soal berhasil dimuat. ID percobaan: " + attemptId;
+        const preview = document.getElementById("studentEvaluationQuestionPreview");
+        preview.replaceChildren();
+        questionItems.forEach((question, index) => {
+          const row = document.createElement("div");
+          row.className = "evaluation-question";
+          const heading = document.createElement("strong");
+          heading.textContent = "Soal " + (question.sequenceNo || index + 1);
+          const text = document.createElement("p");
+          text.textContent = question.questionText || "Teks soal tidak tersedia.";
+          row.append(heading, text);
+          preview.appendChild(row);
+        });
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        setStudentEvaluationsStatus("Evaluasi berhasil dimulai dan soal berhasil dimuat. Pengiriman jawaban akan kita integrasikan pada tahap berikutnya.");
+      } catch (error) {
+        setStudentEvaluationsStatus("Evaluasi tidak dapat dimulai: " + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = original;
+      }
+    }
+
+    document.getElementById("openStudentEvaluations").addEventListener("click", () => {
+      const panel = document.getElementById("studentEvaluationsPanel");
+      panel.classList.toggle("visible");
+      if (panel.classList.contains("visible") && !evaluationEnrollments.length) {
+        initializeStudentEvaluations();
+      }
+    });
+    document.getElementById("evaluationEnrollment").addEventListener("change", loadStudentEvaluationLessons);
+    document.getElementById("loadStudentEvaluations").addEventListener("click", loadStudentEvaluations);
 
     // LAPORAN PERKEMBANGAN BELAJAR SISWA
     let progressEnrollments = [];
