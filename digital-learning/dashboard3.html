@@ -418,6 +418,7 @@
     .evaluation-option { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid #dbe4f0; border-radius:8px; background:#fff; cursor:pointer; }
     .evaluation-option input { margin-top:3px; accent-color:#183153; }
     .evaluation-submit-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; }
+    .evaluation-submit-row[hidden] { display:none !important; }
     .evaluation-submit-btn { border:0; border-radius:8px; padding:11px 18px; background:#183153; color:#fff; font-weight:700; cursor:pointer; }
     .evaluation-submit-btn:disabled { opacity:.6; cursor:not-allowed; }
     .evaluation-result-summary { padding:16px; border-radius:10px; background:#f0fdf4; border:1px solid #bbf7d0; margin-top:12px; }
@@ -1740,6 +1741,8 @@ async function continueRegistration() {
         const preview = document.getElementById("studentEvaluationQuestionPreview");
         preview.replaceChildren();
         document.getElementById("studentEvaluationSubmitRow").hidden = true;
+        button.textContent = "Jawaban Terkirim";
+        button.disabled = true;
 
         const summary = document.createElement("div");
         summary.className = "evaluation-result-summary";
