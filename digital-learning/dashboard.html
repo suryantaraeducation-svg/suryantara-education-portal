@@ -376,13 +376,30 @@
     .progress-entry { margin-top: 24px; }
     .progress-open-btn,.progress-action-btn { border:0; border-radius:8px; padding:11px 16px; background:#142b52; color:#fff; font-weight:700; cursor:pointer; }
     .progress-panel { display:none; margin-top:20px; background:#fff; border:1px solid #e5eaf2; border-radius:14px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.03); }
+
+    .learning-hub { margin:30px 0 22px; padding:25px; background:#fff; border:1px solid #e5eaf2; border-radius:16px; box-shadow:0 5px 20px rgba(20,43,82,.04); }
+    .hub-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .eyebrow { color:#b18428; font-size:11px; font-weight:800; letter-spacing:1.3px; }
+    .hub-heading .section-title { margin:7px 0 8px; font-size:23px; }
+    .program-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:15px; margin-top:18px; }
+    .program-card { padding:19px; border:1px solid #e3e9f2; border-radius:12px; background:linear-gradient(145deg,#fff,#f8faff); }
+    .program-card h3 { font-size:17px; margin:10px 0 6px; }
+    .program-card p { color:#64748b; font-size:13px; line-height:1.55; }
+    .program-mark { display:inline-flex; align-items:center; justify-content:center; width:37px; height:37px; border-radius:10px; background:#edf2fa; color:#142b52; font-weight:800; }
+    .program-card select { width:100%; margin:12px 0 10px; padding:9px; border:1px solid #d8e0eb; border-radius:8px; color:#142b52; background:#fff; }
+    .program-card button { margin-top:14px; width:100%; }
+    .learning-panel { margin-top:16px; }
+    #studentEvaluationsPanel { display:none; }
+    #studentEvaluationsPanel.visible { display:block; }
+    @media(max-width:700px) { .learning-hub { padding:17px; } .hub-heading { align-items:flex-start; flex-direction:column; } .hub-heading button { width:100%; } }
+
     .learning-panel { display:none; margin-top:20px; background:#fff; border:1px solid #e5eaf2; border-radius:14px; padding:22px; box-shadow:0 4px 15px rgba(0,0,0,.03); }
     .learning-panel.visible { display:block; }
     .learning-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; margin:16px 0; }
     .learning-controls label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; }
     .learning-controls select { width:100%; min-height:42px; padding:9px 10px; border:1px solid #d8e0eb; border-radius:8px; background:#fff; color:#142b52; }
     .learning-list { display:grid; gap:10px; margin-top:14px; }
-    .learning-lesson { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:15px 16px; border:1px solid #e5eaf2; border-radius:10px; background:#fff; }
+    .learning-lesson { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:15px 16px; border:1px solid #e5eaf2; border-radius:10px; background:#fff; }
     .learning-lesson-title { font-weight:700; color:#142b52; }
     .learning-lesson-meta { color:#64748b; font-size:12px; margin-top:5px; }
     .learning-empty { padding:16px; border-radius:9px; background:#f5f7fb; color:#64748b; font-size:14px; }
@@ -413,6 +430,21 @@
     .evaluation-result { margin-top:16px; padding:16px; border-radius:10px; background:#f8fafc; border:1px solid #dbe4f0; }
     .evaluation-result[hidden] { display:none !important; }
     .evaluation-question { padding:12px 0; border-bottom:1px solid #e2e8f0; }
+    .evaluation-question p { margin:8px 0 12px; line-height:1.65; color:#334155; white-space:pre-wrap; }
+    .evaluation-options { display:grid; gap:8px; margin:10px 0 4px; }
+    .evaluation-option { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid #dbe4f0; border-radius:8px; background:#fff; cursor:pointer; }
+    .evaluation-option input { margin-top:3px; accent-color:#183153; }
+    .evaluation-submit-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; }
+    .evaluation-submit-row[hidden] { display:none !important; }
+    .evaluation-submit-btn { border:0; border-radius:8px; padding:11px 18px; background:#183153; color:#fff; font-weight:700; cursor:pointer; }
+    .evaluation-submit-btn:disabled { opacity:.6; cursor:not-allowed; }
+    .evaluation-result-summary { padding:16px; border-radius:10px; background:#f0fdf4; border:1px solid #bbf7d0; margin-top:12px; }
+    .evaluation-result-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    .evaluation-result-stat { padding:12px; background:#fff; border:1px solid #dcfce7; border-radius:8px; }
+    .evaluation-result-stat small { display:block; color:#64748b; margin-bottom:4px; }
+    .evaluation-result-stat strong { font-size:20px; color:#183153; }
+    @media(max-width:700px) { .evaluation-result-grid { grid-template-columns:1fr; } }
+
     @media(max-width:700px) { .evaluation-card { align-items:flex-start; flex-direction:column; } }
 
     @media(max-width:700px) { .learning-controls { grid-template-columns:1fr; } .learning-panel { padding:15px; } .learning-lesson { align-items:flex-start; flex-direction:column; } .learning-detail-heading { flex-direction:column; } }
@@ -474,12 +506,104 @@
       </section>
 
       
+      <section class="learning-hub" id="learningHub">
+        <div class="hub-heading">
+          <div>
+            <span class="eyebrow">RUANG BELAJAR SISWA</span>
+            <h2 class="section-title">Materi Belajar</h2>
+            <p class="catalog-description">Pilih program aktif untuk melihat bab dan seluruh aktivitas pembelajarannya.</p>
+          </div>
+          <button type="button" class="progress-action-btn" id="openLearningMaterials">Muat Ulang Program</button>
+        </div>
+        <p class="progress-status" id="learningMaterialsStatus" aria-live="polite">Memuat program pembelajaran aktif...</p>
+        <div class="program-grid" id="activeProgramGrid"></div>
+      </section>
+
+      <section class="evaluation-panel" id="studentEvaluationsPanel" aria-label="Mesin evaluasi">
+        <h2 class="section-title" style="margin-top:0">Evaluasi Pembelajaran</h2>
+        <p class="catalog-description">Pilih program dan pertemuan untuk melihat PRETEST dan POSTTEST yang tersedia.</p>
+        <div class="learning-controls">
+          <div>
+            <label for="evaluationEnrollment">Program pembelajaran</label>
+            <select id="evaluationEnrollment"><option value="">Memuat program...</option></select>
+          </div>
+          <div>
+            <label for="evaluationLesson">Materi / pertemuan</label>
+            <select id="evaluationLesson" disabled><option value="">Pilih program terlebih dahulu</option></select>
+          </div>
+          <button type="button" class="progress-action-btn" id="loadStudentEvaluations">Muat Evaluasi</button>
+        </div>
+        <p class="progress-status" id="studentEvaluationsStatus" aria-live="polite">Pilih program dan pertemuan untuk melihat evaluasi.</p>
+        <div id="studentEvaluationsList"></div>
+        <section class="evaluation-result" id="studentEvaluationAttemptPanel" hidden aria-live="polite">
+          <h3 id="studentEvaluationAttemptTitle">Evaluasi</h3>
+          <p id="studentEvaluationAttemptStatus"></p>
+          <div id="studentEvaluationQuestionPreview"></div>
+          <div class="evaluation-submit-row" id="studentEvaluationSubmitRow" hidden>
+            <span class="evaluation-meta" id="studentEvaluationAnsweredCount">0 soal dijawab</span>
+            <button type="button" class="evaluation-submit-btn" id="submitStudentEvaluation">Kirim Jawaban</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="learning-panel" id="learningMaterialsPanel">
+        <h2 class="section-title" style="margin-top:0">Materi Pembelajaran</h2>
+        <p class="catalog-description">Daftar bab dalam program yang dipilih.</p>
+        <div class="learning-controls" style="display:none">
+          <div>
+            <label for="learningEnrollment">Program pembelajaran</label>
+            <select id="learningEnrollment"><option value="">Memuat program...</option></select>
+          </div>
+          <button type="button" class="progress-action-btn" id="reloadLearningMaterials">Muat Materi</button>
+        </div>
+        <div class="learning-list" id="learningMaterialsList"></div>
+        <section class="learning-detail-panel" id="learningLessonDetailPanel" aria-live="polite">
+          <div class="learning-detail-heading">
+            <div>
+              <h3 id="learningLessonDetailTitle">Detail Pertemuan</h3>
+              <p class="learning-lesson-meta" id="learningLessonDetailStatus"></p>
+            </div>
+            <button type="button" class="learning-detail-btn" id="closeLearningLessonDetail">Tutup Detail</button>
+          </div>
+          <div class="learning-content-list" id="learningLessonContentList"></div>
+          <section class="learning-reader-panel" id="learningReaderPanel" hidden aria-live="polite">
+            <div class="learning-detail-heading">
+              <div>
+                <h3 id="learningReaderTitle">Ruang Baca Materi</h3>
+                <p class="learning-lesson-meta" id="learningReaderStatus"></p>
+              </div>
+              <button type="button" class="learning-detail-btn" id="closeLearningReader">Tutup Materi</button>
+            </div>
+            <div class="learning-reader-body" id="learningReaderBody"></div>
+            <button type="button" class="progress-action-btn" id="completeLearningContent" hidden>Tandai Selesai</button>
+          </section>
+        </section>
+      </section>
+
+      <section class="progress-entry">
+        <div class="menu-card">
+          <h3>Progres Belajar</h3>
+          <p>Pantau penyelesaian materi dan perkembangan kemampuanmu setelah belajar.</p>
+          <button type="button" class="progress-open-btn" id="openProgressReport">Lihat Laporan Perkembangan</button>
+        </div>
+        <div class="progress-panel" id="progressReportPanel">
+          <h2 class="section-title" style="margin-top:0">Laporan Perkembangan Belajar</h2>
+          <p class="catalog-description">Pilih program dan materi untuk melihat laporan perkembangan belajarmu.</p>
+          <div class="progress-controls">
+            <div><label for="progressEnrollment">Program pembelajaran</label><select id="progressEnrollment"><option value="">Memuat program...</option></select></div>
+            <div><label for="progressLesson">Materi / pertemuan</label><select id="progressLesson" disabled><option value="">Pilih program terlebih dahulu</option></select></div>
+            <button type="button" class="progress-action-btn" id="loadProgressReport">Tampilkan</button>
+          </div>
+          <p class="progress-status" id="progressReportStatus" aria-live="polite">Pilih program dan materi untuk memulai.</p>
+          <div id="progressReportResult" hidden></div>
+        </div>
+      </section>
     <section class="catalog-section">
 
-      <h2 class="section-title">Program Pembelajaran</h2>
+      <h2 class="section-title">Jelajahi Program Lain</h2>
 
       <p class="catalog-description">
-        Temukan program belajar yang sesuai dengan kebutuhanmu.
+        Ingin menambah program belajar? Pilih program lain di katalog berikut.
       </p>
 
       <!-- INFORMASI PEMBAYARAN YANG DITOLAK ADMIN -->
@@ -523,122 +647,7 @@
 
     </section>
 
-      <h2 class="section-title">Ruang Belajar</h2>
 
-      <section class="menu-grid">
-
-        <div class="menu-card">
-          <h3>Materi Pembelajaran</h3>
-          <p>
-            Akses materi dan video pembelajaran
-            sesuai program belajar yang dimiliki.
-          </p>
-          <button type="button" class="progress-open-btn" id="openLearningMaterials">Buka Materi Pembelajaran</button>
-        </div>
-
-        <div class="menu-card">
-          <h3>Latihan Soal</h3>
-          <p>
-            Kerjakan latihan soal untuk menguji
-            pemahaman materi.
-          </p>
-        </div>
-
-        <div class="menu-card">
-          <h3>Evaluasi</h3>
-          <p>
-            Ikuti evaluasi pembelajaran dan
-            lihat hasil pengerjaan.
-          </p>
-          <button type="button" class="progress-open-btn" id="openStudentEvaluations">Buka Evaluasi</button>
-        </div>
-
-        <div class="menu-card">
-          <h3>Progres Belajar</h3>
-          <p>
-            Pantau perkembangan dan riwayat
-            kegiatan belajar.
-          </p>
-        </div>
-
-      </section>
-
-      <section class="evaluation-panel" id="studentEvaluationsPanel">
-        <h2 class="section-title" style="margin-top:0">Evaluasi Pembelajaran</h2>
-        <p class="catalog-description">Pilih program dan pertemuan untuk melihat PRETEST dan POSTTEST yang tersedia.</p>
-        <div class="learning-controls">
-          <div>
-            <label for="evaluationEnrollment">Program pembelajaran</label>
-            <select id="evaluationEnrollment"><option value="">Memuat program...</option></select>
-          </div>
-          <div>
-            <label for="evaluationLesson">Materi / pertemuan</label>
-            <select id="evaluationLesson" disabled><option value="">Pilih program terlebih dahulu</option></select>
-          </div>
-          <button type="button" class="progress-action-btn" id="loadStudentEvaluations">Muat Evaluasi</button>
-        </div>
-        <p class="progress-status" id="studentEvaluationsStatus" aria-live="polite">Pilih program dan pertemuan untuk melihat evaluasi.</p>
-        <div id="studentEvaluationsList"></div>
-        <section class="evaluation-result" id="studentEvaluationAttemptPanel" hidden aria-live="polite">
-          <h3 id="studentEvaluationAttemptTitle">Evaluasi</h3>
-          <p id="studentEvaluationAttemptStatus"></p>
-          <div id="studentEvaluationQuestionPreview"></div>
-        </section>
-      </section>
-
-      <section class="learning-panel" id="learningMaterialsPanel">
-        <h2 class="section-title" style="margin-top:0">Materi Pembelajaran</h2>
-        <p class="catalog-description">Pilih program aktif untuk melihat daftar materi dan pertemuan yang tersedia.</p>
-        <div class="learning-controls">
-          <div>
-            <label for="learningEnrollment">Program pembelajaran</label>
-            <select id="learningEnrollment"><option value="">Memuat program...</option></select>
-          </div>
-          <button type="button" class="progress-action-btn" id="reloadLearningMaterials">Muat Materi</button>
-        </div>
-        <p class="progress-status" id="learningMaterialsStatus" aria-live="polite">Memuat program pembelajaran aktif...</p>
-        <div class="learning-list" id="learningMaterialsList"></div>
-        <section class="learning-detail-panel" id="learningLessonDetailPanel" aria-live="polite">
-          <div class="learning-detail-heading">
-            <div>
-              <h3 id="learningLessonDetailTitle">Detail Pertemuan</h3>
-              <p class="learning-lesson-meta" id="learningLessonDetailStatus"></p>
-            </div>
-            <button type="button" class="learning-detail-btn" id="closeLearningLessonDetail">Tutup Detail</button>
-          </div>
-          <div class="learning-content-list" id="learningLessonContentList"></div>
-          <section class="learning-reader-panel" id="learningReaderPanel" hidden aria-live="polite">
-            <div class="learning-detail-heading">
-              <div>
-                <h3 id="learningReaderTitle">Ruang Baca Materi</h3>
-                <p class="learning-lesson-meta" id="learningReaderStatus"></p>
-              </div>
-              <button type="button" class="learning-detail-btn" id="closeLearningReader">Tutup Materi</button>
-            </div>
-            <div class="learning-reader-body" id="learningReaderBody"></div>
-            <button type="button" class="progress-action-btn" id="completeLearningContent" hidden>Tandai Selesai</button>
-          </section>
-        </section>
-      </section>
-
-      <section class="progress-entry">
-        <div class="menu-card">
-          <h3>Progres Belajar</h3>
-          <p>Pantau penyelesaian materi dan perkembangan kemampuanmu setelah belajar.</p>
-          <button type="button" class="progress-open-btn" id="openProgressReport">Lihat Laporan Perkembangan</button>
-        </div>
-        <div class="progress-panel" id="progressReportPanel">
-          <h2 class="section-title" style="margin-top:0">Laporan Perkembangan Belajar</h2>
-          <p class="catalog-description">Pilih program dan materi untuk melihat laporan perkembangan belajarmu.</p>
-          <div class="progress-controls">
-            <div><label for="progressEnrollment">Program pembelajaran</label><select id="progressEnrollment"><option value="">Memuat program...</option></select></div>
-            <div><label for="progressLesson">Materi / pertemuan</label><select id="progressLesson" disabled><option value="">Pilih program terlebih dahulu</option></select></div>
-            <button type="button" class="progress-action-btn" id="loadProgressReport">Tampilkan</button>
-          </div>
-          <p class="progress-status" id="progressReportStatus" aria-live="polite">Pilih program dan materi untuk memulai.</p>
-          <div id="progressReportResult" hidden></div>
-        </div>
-      </section>
     </main>
           <!-- MODAL KONFIRMASI PENDAFTARAN -->
     <div id="registrationModal" class="modal-overlay" hidden>
@@ -857,6 +866,7 @@
         
         loadProductCatalog();
         loadStudentRejectedPayments();
+        initializeLearningMaterials();
 
       } catch (error) {
         document.getElementById("loading").textContent =
@@ -1164,6 +1174,58 @@ async function continueRegistration() {
       document.getElementById("completeLearningContent").hidden = true;
     }
 
+    function renderActiveProgramCards() {
+      const grid = document.getElementById("activeProgramGrid");
+      grid.replaceChildren();
+      const groups = new Map();
+      learningEnrollments.forEach(enrollment => {
+        const key = String(enrollment.productId || enrollment.product_id || enrollment.productName || enrollment.enrollmentId);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(enrollment);
+      });
+      if (!groups.size) {
+        const empty = document.createElement("div");
+        empty.className = "learning-empty";
+        empty.textContent = "Belum ada program aktif. Program yang sudah dibeli dan diaktifkan akan muncul di sini.";
+        grid.appendChild(empty);
+        return;
+      }
+      groups.forEach((items, productKey) => {
+        const card = document.createElement("article");
+        card.className = "program-card";
+        const mark = document.createElement("span");
+        mark.className = "program-mark";
+        mark.textContent = "✦";
+        const title = document.createElement("h3");
+        title.textContent = items[0].productName || items[0].productId || "Program Pembelajaran";
+        const desc = document.createElement("p");
+        desc.textContent = "Program aktif • " + (items.length > 1 ? items.length + " akses tercatat" : "Siap dipelajari");
+        card.append(mark,title,desc);
+        let chosen = items[0];
+        if (items.length > 1) {
+          const selectAccess = document.createElement("select");
+          selectAccess.setAttribute("aria-label", "Pilih akses program " + title.textContent);
+          selectAccess.add(new Option("Pilih akses yang ingin digunakan", ""));
+          items.forEach((item,index) => selectAccess.add(new Option("Akses " + (index+1) + " • " + (item.enrollmentId || ""), item.enrollmentId)));
+          selectAccess.addEventListener("change", () => { chosen = items.find(x => x.enrollmentId === selectAccess.value) || null; });
+          card.appendChild(selectAccess);
+          chosen = null;
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "progress-action-btn";
+        button.textContent = "Lihat Daftar Bab";
+        button.addEventListener("click", () => {
+          if (!chosen) { setLearningMaterialsStatus("Pilih salah satu akses program terlebih dahulu agar riwayat belajar terhubung ke enrollment yang tepat."); return; }
+          document.getElementById("learningEnrollment").value = chosen.enrollmentId;
+          loadLearningMaterials();
+          document.getElementById("learningMaterialsPanel").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        card.appendChild(button);
+        grid.appendChild(card);
+      });
+    }
+
     async function initializeLearningMaterials() {
       const select = document.getElementById("learningEnrollment");
       const list = document.getElementById("learningMaterialsList");
@@ -1175,7 +1237,10 @@ async function continueRegistration() {
       try {
         const data = await postStudentAction({ action: "getstudentactiveenrollments" });
         learningEnrollments = Array.isArray(data.enrollments) ? data.enrollments : [];
+        evaluationEnrollments = learningEnrollments;
         select.replaceChildren();
+        renderActiveProgramCards();
+        document.getElementById("learningMaterialsPanel").classList.add("visible");
 
         if (!learningEnrollments.length) {
           select.add(new Option("Belum ada program aktif", ""));
@@ -1273,7 +1338,21 @@ async function continueRegistration() {
           button.textContent = "Buka Materi";
           button.disabled = !lessonId;
           button.addEventListener("click", () => loadLearningLessonDetails(lessonId, title, button));
-          item.append(info, button);
+          const evaluationButton = document.createElement("button");
+          evaluationButton.type = "button";
+          evaluationButton.className = "learning-detail-btn";
+          evaluationButton.textContent = "PRETEST / POSTTEST";
+          evaluationButton.addEventListener("click", async () => {
+            const evalSelect = document.getElementById("evaluationEnrollment");
+            evalSelect.replaceChildren(new Option(enrollment.productName || enrollment.productId, enrollment.enrollmentId));
+            evalSelect.value = enrollment.enrollmentId;
+            document.getElementById("evaluationLesson").replaceChildren(new Option(title, lessonId));
+            document.getElementById("evaluationLesson").disabled = false;
+            document.getElementById("studentEvaluationsPanel").classList.add("visible");
+            document.getElementById("studentEvaluationsPanel").scrollIntoView({behavior:"smooth",block:"start"});
+            await loadStudentEvaluations();
+          });
+          item.append(info, button, evaluationButton);
           list.appendChild(item);
         });
 
@@ -1469,13 +1548,7 @@ async function continueRegistration() {
       }
     }
 
-    document.getElementById("openLearningMaterials").addEventListener("click", function() {
-      const panel = document.getElementById("learningMaterialsPanel");
-      panel.classList.toggle("visible");
-      if (panel.classList.contains("visible") && !learningEnrollments.length) {
-        initializeLearningMaterials();
-      }
-    });
+    document.getElementById("openLearningMaterials").addEventListener("click", initializeLearningMaterials);
     document.getElementById("learningEnrollment").addEventListener("change", loadLearningMaterials);
     document.getElementById("reloadLearningMaterials").addEventListener("click", loadLearningMaterials);
     document.getElementById("closeLearningLessonDetail").addEventListener("click", closeLearningLessonDetail);
@@ -1614,6 +1687,156 @@ async function continueRegistration() {
       }
     }
 
+    let activeStudentAttempt = null;
+    let activeStudentQuestions = [];
+
+    function updateEvaluationAnsweredCount() {
+      const preview = document.getElementById("studentEvaluationQuestionPreview");
+      const answered = preview.querySelectorAll('.evaluation-question[data-answered="true"]').length;
+      document.getElementById("studentEvaluationAnsweredCount").textContent =
+        answered + " dari " + activeStudentQuestions.length + " soal dijawab";
+    }
+
+    function getStudentQuestionAnswer(question) {
+      const node = Array.from(document.querySelectorAll(".evaluation-question"))
+        .find(el => el.dataset.questionId === String(question.questionId));
+      if (!node) return "";
+      const type = String(question.questionType || "").toLowerCase();
+      if (type === "complex") {
+        return Array.from(node.querySelectorAll('input[type="checkbox"]:checked'))
+          .map(input => input.value);
+      }
+      const selected = node.querySelector('input[type="radio"]:checked');
+      return selected ? selected.value : "";
+    }
+
+    function renderStudentEvaluationQuestions(questions) {
+      const preview = document.getElementById("studentEvaluationQuestionPreview");
+      preview.replaceChildren();
+
+      questions.forEach((question, index) => {
+        const row = document.createElement("div");
+        row.className = "evaluation-question";
+        row.dataset.questionId = String(question.questionId || "");
+        row.dataset.answered = "false";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "Soal " + (question.sequenceNo || index + 1);
+        const text = document.createElement("p");
+        text.textContent = question.questionText || "Teks soal tidak tersedia.";
+        row.append(heading, text);
+
+        const type = String(question.questionType || "").toLowerCase();
+        let options = Array.isArray(question.options) ? question.options : [];
+        if (type === "tf" && !options.length) {
+          options = [{label:"BENAR",text:"Benar"},{label:"SALAH",text:"Salah"}];
+        }
+
+        const optionList = document.createElement("div");
+        optionList.className = "evaluation-options";
+
+        if (["mcq","tf","complex"].includes(type)) {
+          options.forEach((option, optionIndex) => {
+            const label = document.createElement("label");
+            label.className = "evaluation-option";
+            const input = document.createElement("input");
+            input.type = type === "complex" ? "checkbox" : "radio";
+            input.name = "answer_" + question.questionId;
+            input.value = String(option.label || "").toUpperCase();
+            input.addEventListener("change", () => {
+              const checked = type === "complex"
+                ? row.querySelectorAll('input[type="checkbox"]:checked').length > 0
+                : Boolean(row.querySelector('input[type="radio"]:checked'));
+              row.dataset.answered = checked ? "true" : "false";
+              updateEvaluationAnsweredCount();
+            });
+            const optionText = document.createElement("span");
+            optionText.textContent =
+              (option.label ? option.label + ". " : "") + (option.text || "");
+            label.append(input, optionText);
+            optionList.appendChild(label);
+          });
+          row.appendChild(optionList);
+        } else {
+          const unsupported = document.createElement("p");
+          unsupported.textContent = "Jenis soal " + (question.questionType || "tidak diketahui") +
+            " belum didukung pada tampilan ini.";
+          row.appendChild(unsupported);
+        }
+        preview.appendChild(row);
+      });
+      updateEvaluationAnsweredCount();
+    }
+
+    async function submitActiveStudentEvaluation() {
+      if (!activeStudentAttempt || !activeStudentQuestions.length) return;
+      const unanswered = activeStudentQuestions.length -
+        document.querySelectorAll('.evaluation-question[data-answered="true"]').length;
+      if (!window.confirm(
+        unanswered > 0
+          ? "Masih ada " + unanswered + " soal belum dijawab. Soal kosong akan dinilai nol. Tetap kirim?"
+          : "Kirim seluruh jawaban evaluasi sekarang?"
+      )) return;
+
+      const button = document.getElementById("submitStudentEvaluation");
+      button.disabled = true;
+      button.textContent = "Mengirim jawaban...";
+      try {
+        const answers = activeStudentQuestions.map(question => ({
+          questionId: question.questionId,
+          answer: getStudentQuestionAnswer(question)
+        }));
+        const result = await postStudentAction({
+          action: "submitstudentassessment",
+          attemptId: activeStudentAttempt.attemptId,
+          answers
+        });
+
+        const preview = document.getElementById("studentEvaluationQuestionPreview");
+        preview.replaceChildren();
+        document.getElementById("studentEvaluationSubmitRow").hidden = true;
+        button.textContent = "Jawaban Terkirim";
+        button.disabled = true;
+
+        const summary = document.createElement("div");
+        summary.className = "evaluation-result-summary";
+        const heading = document.createElement("h4");
+        heading.textContent = "Evaluasi berhasil dikirim";
+        const message = document.createElement("p");
+        message.textContent = result.message || "Jawaban berhasil dinilai.";
+        const grid = document.createElement("div");
+        grid.className = "evaluation-result-grid";
+
+        [
+          ["Nilai", String(result.score ?? 0) + " / 100"],
+          ["Jawaban benar", String(result.correctAnswers ?? 0) + " / " +
+            String(result.totalQuestions ?? activeStudentQuestions.length)],
+          ["Status", result.passed ? "Lulus" : "Perlu penguatan"]
+        ].forEach(([labelText, valueText]) => {
+          const stat = document.createElement("div");
+          stat.className = "evaluation-result-stat";
+          const label = document.createElement("small");
+          label.textContent = labelText;
+          const value = document.createElement("strong");
+          value.textContent = valueText;
+          stat.append(label, value);
+          grid.appendChild(stat);
+        });
+        summary.append(heading, message, grid);
+        preview.appendChild(summary);
+
+        document.getElementById("studentEvaluationAttemptStatus").textContent =
+          "Percobaan " + activeStudentAttempt.attemptId + " telah dikirim.";
+        setStudentEvaluationsStatus("Evaluasi selesai. Nilai: " + (result.score ?? 0) + ".");
+        activeStudentAttempt = null;
+        activeStudentQuestions = [];
+      } catch (error) {
+        setStudentEvaluationsStatus("Gagal mengirim jawaban: " + error.message);
+        button.disabled = false;
+        button.textContent = "Kirim Jawaban";
+      }
+    }
+
     async function startStudentEvaluation(enrollmentId, item, button) {
       const original = button.textContent;
       button.disabled = true;
@@ -1627,30 +1850,28 @@ async function continueRegistration() {
         });
         const attemptId = started.attemptId || started.data?.attemptId;
         if (!attemptId) throw new Error("Server tidak mengembalikan ID percobaan evaluasi.");
+
         const questions = await postStudentAction({
           action: "getstudentassessmentquestions",
           attemptId
         });
-        const questionItems = Array.isArray(questions.questions) ? questions.questions : [];
+        activeStudentAttempt = { attemptId, assessmentId:item.assessmentId, enrollmentId, type:item.type };
+        activeStudentQuestions = Array.isArray(questions.questions) ? questions.questions : [];
+        if (!activeStudentQuestions.length) throw new Error("Evaluasi tidak memiliki soal yang dapat dikerjakan.");
+
         const panel = document.getElementById("studentEvaluationAttemptPanel");
         document.getElementById("studentEvaluationAttemptTitle").textContent = item.label;
         document.getElementById("studentEvaluationAttemptStatus").textContent =
-          "Percobaan berhasil dimulai. " + questionItems.length + " soal berhasil dimuat. ID percobaan: " + attemptId;
-        const preview = document.getElementById("studentEvaluationQuestionPreview");
-        preview.replaceChildren();
-        questionItems.forEach((question, index) => {
-          const row = document.createElement("div");
-          row.className = "evaluation-question";
-          const heading = document.createElement("strong");
-          heading.textContent = "Soal " + (question.sequenceNo || index + 1);
-          const text = document.createElement("p");
-          text.textContent = question.questionText || "Teks soal tidak tersedia.";
-          row.append(heading, text);
-          preview.appendChild(row);
-        });
+          "Percobaan dimulai. " + activeStudentQuestions.length +
+          " soal tersedia. ID percobaan: " + attemptId;
+        renderStudentEvaluationQuestions(activeStudentQuestions);
+        document.getElementById("studentEvaluationSubmitRow").hidden = false;
+        const submitButton = document.getElementById("submitStudentEvaluation");
+        submitButton.disabled = false;
+        submitButton.textContent = "Kirim Jawaban";
         panel.hidden = false;
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
-        setStudentEvaluationsStatus("Evaluasi berhasil dimulai dan soal berhasil dimuat. Pengiriman jawaban akan kita integrasikan pada tahap berikutnya.");
+        panel.scrollIntoView({behavior:"smooth",block:"start"});
+        setStudentEvaluationsStatus("Silakan kerjakan soal, lalu klik Kirim Jawaban.");
       } catch (error) {
         setStudentEvaluationsStatus("Evaluasi tidak dapat dimulai: " + error.message);
       } finally {
@@ -1658,6 +1879,10 @@ async function continueRegistration() {
         button.textContent = original;
       }
     }
+
+    document.getElementById("submitStudentEvaluation").addEventListener(
+      "click", submitActiveStudentEvaluation
+    );
 
     document.getElementById("openStudentEvaluations").addEventListener("click", () => {
       const panel = document.getElementById("studentEvaluationsPanel");
