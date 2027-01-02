@@ -1884,13 +1884,8 @@ async function continueRegistration() {
       "click", submitActiveStudentEvaluation
     );
 
-    document.getElementById("openStudentEvaluations").addEventListener("click", () => {
-      const panel = document.getElementById("studentEvaluationsPanel");
-      panel.classList.toggle("visible");
-      if (panel.classList.contains("visible") && !evaluationEnrollments.length) {
-        initializeStudentEvaluations();
-      }
-    });
+    // Panel evaluasi dibuka dari pilihan PRETEST/POSTTEST pada detail bab.
+    // Tombol lama #openStudentEvaluations sudah tidak digunakan pada dashboard baru.
     document.getElementById("evaluationEnrollment").addEventListener("change", loadStudentEvaluationLessons);
     document.getElementById("loadStudentEvaluations").addEventListener("click", loadStudentEvaluations);
 
